@@ -1,8 +1,6 @@
 # Control Flow
 ## Loops
-A Loop is nothing but statements that need to be run more than once are included in the loop instead of writing the  
-statements repeatedly. Loops will run multiple times based on conditional statements, If the condition is always true  
-then it becomes an infinite loop and the system will hang.  
+A Loop is nothing but statements that need to be run more than once are included in the loop instead of writing the statements repeatedly. Loops will run multiple times based on conditional statements, If the condition is always true then it becomes an infinite loop and the system will hang.  
 
 **loops fig**  
 
