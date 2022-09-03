@@ -39,10 +39,7 @@ For loop is simply a more compact form of while loop. In for loop assignment, th
 `end`  
 `$display(" out of loop ");`
 
- In the above example, i is the variable initialized and declared as 1, here i is the local scope only means  
-we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements   
-will be executed if the value of i is matched with condition or else comes out of the loop and the last part  
- is the modifier which is incrementing i value by 1.  
+ In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
 
 **Flowchart:**  
 
@@ -50,9 +47,7 @@ will be executed if the value of i is matched with condition or else comes out o
 
 **output:**
 
-As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as  
-"iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, 
-now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
+As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as "iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
 
 **Github lab code link:**  
 **Github lab output link:**   
@@ -63,10 +58,9 @@ Note: If you use a local scope variable outside then the compiler throughs an er
 
 
 ***
-## 4.foreach 
+## 5.foreach 
 
-This loop is an upgraded version of for loop for traversing through each element of an array. This iterates  
-through index 0 to the size of an array mentioned
+This loop is an upgraded version of for loop for traversing through each element of an array. This iterates through index 0 till the size of an array mentioned.
 
 foreach is a shorter version of the following for loop  
 `for(int i=0;i<$size(array);i++)`
@@ -91,7 +85,8 @@ foreach is a shorter version of the following for loop
 `end`    
 `$display(" out of loop ");`  
 
- In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
+In the above example, a fixed array of size 5 is taken, using a foreach loop to traverse through each element, and executes the statements of the foreach loop from array[0] to array[4].  
+  
 
 **Flowchart:**  
 
@@ -100,9 +95,107 @@ foreach is a shorter version of the following for loop
 
 **output:**
 
-As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as "iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
+As per the flowchart initially checks for the size of the array, as it is >0, so proceeds to execution of foreach statements i.e., assigns array[0]=0 and displaying the same and then increments i value by 1 and repeats the same until array[4]. Then at array[5] condition is failing because the array size is 5 only (i.e., 0,1,2,3,4) comes out of loop.
 
 **Github lab code link:**  
 **Github lab output link:**   
+
+The same functionality of above program we can achieve by using for loop as following line replaced with foreach.  
+
+`for(int i=0;i<$size(array);i++)`  
+
+The following is the snap of output of foreach using for loop
+**output of foreach using for loop**
+
+**Github lab code link:**   
+**Github lab output link:**  
+
+***
+## 6.forever  
+
+The forever loop name itself says that it will run forever i.e., throughout the simulation or forcefully shutdown the forever loop.  
+It is similar to the always procedural block in System Verilog but generally, it's not possible to use always in classes to achieve that concept we can make use of this forever loop.  
+If we use a forever loop without force stop the compiler will hang.
+There are two ways to stop forever, they are   
+* $finish;
+* break;
+
+* ### forever with $finish:
+forever loop doesn't have any conditions as the number of times to repeat the loop is infinite so no condition is needed.
+**Syntax:**  
+`forever`  
+`begin`  
+`statement1;`  
+`statement2`  
+`.`   
+`.`  
+`statementN;`  
+`end`    
+
+**Example:**  
+`forever`  
+`begin`   
+`$display("\t @ %0d ns Iteration %0d",$time,a);`
+`a++;`
+`#4;`   
+`end`  
+`initial begin`  
+`#20 $display("\n\t@ %0d ns Stopped using $finish",$time);`  
+`$finish;`  
+`end`  
+  
+In the above example, forever is used which is having display statement and increment a and a 4ns delay for every repetition like that it will run forever but in another initial block there is $finish which will stop the simulation so this stops the forever also.
+
+
+**Flowchart:**  
+  
+![forever finish](https://user-images.githubusercontent.com/110412468/188265756-3184f9c5-fc3e-4597-b10b-b096416f339a.png)
+
+**output:**
+
+As the forever doesn't have any condition it simply enters and displays a value and then a is incremented and a 4ns delay is introduced so for every 4ns the output is getting printed and at 20 ns $display and prints stopped using $finish is executed in second initial module as well as $finish is called in which will terminate the simulation.
+
+**Github lab code link:**  
+**Github lab output link:**   
+
+* ### forever with break:  
+
+**Syntax:**  
+`forever`  
+`begin`  
+`statement1;`  
+`statement2`  
+`.`   
+`.`  
+`statementN;`  
+`end`    
+
+**Example:**  
+`forever`  
+`begin`   
+`$display("\t @ %0d ns Iteration %0d",$time,a);`
+`a++;`
+`#4;` 
+`if(a>8)`
+`break;`  
+`end`   
+`$display("\n\t@ %0d ns Stopped using break",$time);` 
+`end`  
+  
+This is similar example of forever with $finish but here we have used break condition instead of $finish based on a value greater than 8.
+
+
+**Flowchart:**  
+  
+![forever break](https://user-images.githubusercontent.com/110412468/188266175-5b081e46-62ac-4be8-8dd6-9bbf11e397d5.png)
+
+
+**output:**
+
+As the forever doesn't have any condition it simply enters and displays a value and then a is incremented and a 4ns delay is introduced so for every 4ns the output is getting printed after a value greater than 8 then enters into if block which has a break which moves simulator to out of the loop.
+
+**Github lab code link:**  
+**Github lab output link:**   
+
 
 ***
