@@ -35,8 +35,58 @@ For loop is simply a more compact form of while loop. In for loop assignment, th
 **Example:**  
 `for (int i=1;i<=5;i++)`  
 `begin`   
-`$display("\t Iteration %0d ",i);`   
+`$display(" Iteration %0d ",i);`   
 `end`  
+`$display(" out of loop ");`
 
-      
+ In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
 
+**Flowchart:**  
+
+![forloop](https://user-images.githubusercontent.com/110412468/188261911-62cacd1a-ee35-427a-8247-27f25a6fef28.png)
+
+**output:**
+
+As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as "iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
+
+**Github lab code link:**  
+**Github lab output link:**   
+
+***
+## 4.for_loop  
+
+For loop is simply a more compact form of while loop. In for loop assignment, there are three parts:  
+* Initialization - initialize the required variables for running the loop.
+* condition  - based on this condition the number of repetitions of for loop is dependent.
+* modifier - incrementing/decrementing the variables.
+
+**Syntax:**  
+`for ( Initialization ; condition ; modifier )`  
+`begin`  
+`statement1;`  
+`statement2`  
+`.`   
+`.`  
+`statementN;`  
+`end`    
+
+**Example:**  
+`for (int i=1;i<=5;i++)`  
+`begin`   
+`$display(" Iteration %0d ",i);`   
+`end`  
+`$display(" out of loop ");`
+
+ In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
+
+**Flowchart:**  
+
+
+**output:**
+
+As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as "iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
+
+**Github lab code link:**  
+**Github lab output link:**   
+
+***
