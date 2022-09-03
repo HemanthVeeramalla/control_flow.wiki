@@ -56,6 +56,8 @@ Note: If you use a local scope variable outside then the compiler throughs an er
 
 **local scope error pic**  
 
+
+
 ***
 
 ### Nested for loop
@@ -86,13 +88,14 @@ In the above example we are using nested for loop to print tables, so took i as 
 
 **output:**
 
-In this i,j& k are used as i X j = k, so i is range from 1-2 and each has j from 1-10 and k is storing and printing using display statements.
+In this i,j& k are used as i X j = k, so i is range from 1-2 and each has j from 1-10 and k is storing and printing using display statements.  
+
 **Advantages:**
 * Readable
 * syntax will be easier(can mention all initialization,condition, modifier in a single place)  
 
 **limitations:**  
-* variables initialized are only local   
+* variables initialized are only local.  
 
 ***
 ## 5.foreach 
@@ -148,9 +151,10 @@ The following is the snap of output of foreach using for loop
 **Github lab output link:**  
 
 **Note:** we can use nested foreach similarly as used in nested for loop and can access multidimensional arrays.  
+
 **Advantages:**  
 * syntax is easier.
-
+* Readable
 **limitations:**  
 
 * It is only used for arrays  
@@ -245,5 +249,8 @@ As the forever doesn't have any condition it simply enters and displays a value 
 **Github lab output link:**   
 
 **advantages:**  
-* we cant use always block inside an always or a class there this forever is used and can achieve the same job
+* we cant use always block inside an always or a class there this forever is used and can achieve the same job  
+**limitations:**  
+* If we don't quit the forever then the simulator will hang.
+
 ***
