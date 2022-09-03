@@ -54,7 +54,38 @@ As per the flowchart initially, i is 1 so the condition satisfies and performs d
 
 Note: If you use a local scope variable outside then the compiler throughs an error as shown below.
 
-**local scope error pic**
+**local scope error pic**  
+
+***
+
+### Nested for loop
+
+**Syntax:**  
+`for ( Initialization ; condition ; modifier )`  
+`begin`  
+`statements;`
+`for ( Initialization ; condition ; modifier )`
+`begin`  
+`statements;`
+`end`   
+`end`  
+
+**Example:**   
+
+`for (int i=1;i<=2;i++)`
+`begin`
+`$display("\n\t%0d Table:\n",i);`
+`for(int j=1,k=0;j<=10;j++)`
+`begin`
+`k=i*j;`
+`$display("\t %0d X %0d = %0d",i,j,k);`
+`end`
+`end`
+
+In the above example we are using nested for loop to print tables, so took i as table number and j for going from 1-10 and k to store the value of multiplication. Here observe that j & k are used at the same initialization and you can do the same for conditions and modifiers also to have multi variables at a time.
+
+**output:**
+
 
 
 ***
