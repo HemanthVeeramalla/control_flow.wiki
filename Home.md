@@ -61,7 +61,7 @@ Note: If you use a local scope variable outside then the compiler throughs an er
 ### Nested for loop
 
 **Syntax:**  
-`for ( Initialization ; condition ; modifier )`  
+`for ( Initialization ; condition ; modifier )`    
 `begin`  
 `statements;`
 `for ( Initialization ; condition ; modifier )`
@@ -72,21 +72,27 @@ Note: If you use a local scope variable outside then the compiler throughs an er
 
 **Example:**   
 
-`for (int i=1;i<=2;i++)`
-`begin`
-`$display("\n\t%0d Table:\n",i);`
-`for(int j=1,k=0;j<=10;j++)`
-`begin`
-`k=i*j;`
-`$display("\t %0d X %0d = %0d",i,j,k);`
-`end`
-`end`
+`for (int i=1;i<=2;i++)`  
+`begin`  
+`$display("\n\t%0d Table:\n",i);`  
+`for(int j=1,k=0;j<=10;j++)`   
+`begin`  
+`k=i*j;`  
+`$display("\t %0d X %0d = %0d",i,j,k);`  
+`end`  
+`end`  
 
 In the above example we are using nested for loop to print tables, so took i as table number and j for going from 1-10 and k to store the value of multiplication. Here observe that j & k are used at the same initialization and you can do the same for conditions and modifiers also to have multi variables at a time.
 
 **output:**
 
+In this i,j& k are used as i X j = k, so i is range from 1-2 and each has j from 1-10 and k is storing and printing using display statements.
+**Advantages:**
+* Readable
+* syntax will be easier(can mention all initialization,condition, modifier in a single place)  
 
+**limitations:**  
+* variables initialized are only local   
 
 ***
 ## 5.foreach 
@@ -141,10 +147,20 @@ The following is the snap of output of foreach using for loop
 **Github lab code link:**   
 **Github lab output link:**  
 
+**Note:** we can use nested foreach similarly as used in nested for loop and can access multidimensional arrays.  
+**Advantages:**  
+* syntax is easier.
+
+**limitations:**  
+
+* It is only used for arrays  
+* Modifier is not accessible(if we want to store array only in even positions then foreach not good option) 
+* Cannot traverse through array in reverse fashion  
+  
 ***
 ## 6.forever  
 
-The forever loop name itself says that it will run forever i.e., throughout the simulation or forcefully shutdown the forever loop.  
+The forever loop name itself says that it will run forever i.e., throughout the simulation or forcefully shut down the forever loop.  
 It is similar to the always procedural block in System Verilog but generally, it's not possible to use always in classes to achieve that concept we can make use of this forever loop.  
 If we use a forever loop without force stop the compiler will hang.
 There are two ways to stop forever, they are   
@@ -228,5 +244,6 @@ As the forever doesn't have any condition it simply enters and displays a value 
 **Github lab code link:**  
 **Github lab output link:**   
 
-
+**advantages:**  
+* we cant use always block inside an always or a class there this forever is used and can achieve the same job
 ***
