@@ -1,6 +1,8 @@
 # Control Flow
 ## Loops
-A Loop is nothing but statements that need to be run more than once are included in the loop instead of writing the statements repeatedly. Loops will run multiple times based on conditional statements, If the condition is always true then it becomes an infinite loop and the system will hang.  
+A Loop is nothing but statements that need to be run more than once are included in the loop instead of writing the  
+statements repeatedly. Loops will run multiple times based on conditional statements, If the condition is always true  
+then it becomes an infinite loop and the system will hang.  
 
 **loops fig**  
 
@@ -15,7 +17,7 @@ A Loop is nothing but statements that need to be run more than once are included
 |6.|[forever]()|Repeats the statements throughout simulation|  
  
 ***
-## 4.for_loop  
+## 4.for loop  
 
 For loop is simply a more compact form of while loop. In for loop assignment, there are three parts:  
 * Initialization - initialize the required variables for running the loop.
@@ -39,7 +41,10 @@ For loop is simply a more compact form of while loop. In for loop assignment, th
 `end`  
 `$display(" out of loop ");`
 
- In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
+ In the above example, i is the variable initialized and declared as 1, here i is the local scope only means  
+we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements   
+will be executed if the value of i is matched with condition or else comes out of the loop and the last part  
+ is the modifier which is incrementing i value by 1.  
 
 **Flowchart:**  
 
@@ -47,21 +52,30 @@ For loop is simply a more compact form of while loop. In for loop assignment, th
 
 **output:**
 
-As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as "iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
+As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as  
+"iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, 
+now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
 
 **Github lab code link:**  
 **Github lab output link:**   
 
-***
-## 4.for_loop  
+Note: If you use a local scope variable outside then the compiler throughs an error as shown below.
 
-For loop is simply a more compact form of while loop. In for loop assignment, there are three parts:  
-* Initialization - initialize the required variables for running the loop.
-* condition  - based on this condition the number of repetitions of for loop is dependent.
-* modifier - incrementing/decrementing the variables.
+**local scope error pic**
+
+
+***
+## 4.foreach 
+
+This loop is an upgraded version of for loop for traversing through each element of an array. This iterates  
+through index 0 to the size of an array mentioned
+
+foreach is a shorter version of the following for loop  
+`for(int i=0;i<$size(array);i++)`
+
 
 **Syntax:**  
-`for ( Initialization ; condition ; modifier )`  
+`foreach(array[i])`  
 `begin`  
 `statement1;`  
 `statement2`  
@@ -71,15 +85,19 @@ For loop is simply a more compact form of while loop. In for loop assignment, th
 `end`    
 
 **Example:**  
-`for (int i=1;i<=5;i++)`  
-`begin`   
-`$display(" Iteration %0d ",i);`   
-`end`  
-`$display(" out of loop ");`
+`int array[5]`  
+`foreach(array[i])`    
+`begin`     
+`array[i]=i;`   
+`$display("\tarray[%0d]=%0d",i,array[i]);`    
+`end`    
+`$display(" out of loop ");`  
 
  In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
 
 **Flowchart:**  
+
+![foreach flowchart](https://user-images.githubusercontent.com/110412468/188263683-d16a12a4-b6a5-4dc5-aa13-20cade36fd31.PNG)
 
 
 **output:**
