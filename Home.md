@@ -234,13 +234,7 @@ As the forever doesn't have any condition it simply enters and displays a value 
 `end`    
 
 **Example:**  
-`forever`  
-`begin`   
-`$display("\t @ %0d ns Iteration %0d",$time,a);`  
-`a++;`  
-`#4;`  
-`if(a>8)`
-`break;`  
+`forever``begin``$display("\t @ %0d ns Iteration %0d",$time,a);``a++;``#4;``if(a>8)``break;`  
 `end`   
 `$display("\n\t@ %0d ns Stopped using break",$time);` 
 `end`  
