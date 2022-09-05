@@ -196,9 +196,9 @@ forever loop doesn't have any conditions as the number of times to repeat the lo
 **Example:**  
 `forever`  
 `begin`   
-`$display("\t @ %0d ns Iteration %0d",$time,a);`
-`a++;`
-`#4;`   
+`$display("\t @ %0d ns Iteration %0d",$time,a);`  
+`a++;`  
+`#4;`  
 `end`  
 `initial begin`  
 `#20 $display("\n\t@ %0d ns Stopped using $finish",$time);`  
@@ -234,9 +234,15 @@ As the forever doesn't have any condition it simply enters and displays a value 
 `end`    
 
 **Example:**  
-`forever``begin``$display("\t @ %0d ns Iteration %0d",$time,a);``a++;``#4;``if(a>8)``break;`  
+`forever`  
+`begin`  
+`$display("\t @ %0d ns Iteration %0d",$time,a);`  
+`a++;`  
+`#4;`  
+`if(a>8)`  
+`break;`  
 `end`   
-`$display("\n\t@ %0d ns Stopped using break",$time);` 
+`$display("\n\t@ %0d ns Stopped using break",$time);`   
 `end`  
   
 This is similar example of forever with $finish but here we have used break condition instead of $finish based on a value greater than 8.
