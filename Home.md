@@ -1,269 +1,352 @@
-# Control Flow
-## Loops
-A Loop is nothing but statements that need to be run more than once are included in the loop instead of writing the statements repeatedly. Loops will run multiple times based on conditional statements, If the condition is always true then it becomes an infinite loop and the system will hang.  
+# Functions
 
-**loops fig**  
+The main usage of a function is to write a piece of code that can be called at any time and n number of times by simply calling the function name which doesn't take any simulation time to execute.  
+Functions are return type that will return **only** a single value mentioned in the function declaration, if not mentioned then return a one-bit value  
 
-## loops cheat sheet
-|S.No.|Loops_variants|Explanation|
-|:----|:-------------|:----------|
-|1.|[while]()|Repeats the set of statements based on condition|
-|2.|[do_while]()|Once runs the statements without checking the condition then behaves as while|
-|3.|[repeat]()|Repeats the statements only a particular number of times|
-|4.|[for_loop]()|Similar to while but more compact than while|
-|5.|[foreach]()|Only Used to traverse through every element of array |
-|6.|[forever]()|Repeats the statements throughout simulation|  
- 
-***
-## 4.for loop  
-
-For loop is simply a more compact form of while loop. In for loop assignment, there are three parts:  
-* Initialization - initialize the required variables for running the loop.
-* condition  - based on this condition the number of repetitions of for loop is dependent.
-* modifier - incrementing/decrementing the variables.
-
-**Syntax:**  
-`for ( Initialization ; condition ; modifier )`  
+syntax :  
+`initial`  
 `begin`  
+`function_name(arguments);`  
+`end`  
+
+`function return_type function_name(arguments);`  
 `statement1;`  
-`statement2`  
-`.`   
+`statement2;`  
+`.`  
 `.`  
 `statementN;`  
-`end`    
+`endfunction`  
+
+**limitations:**  
+* The code inside the functions is not allowed to have time-consuming statements like #, @, wait
+* can only return one value
+* cannot call a task from the function as the task is allowed to have time-consuming statements
+
+There are a lot of variations to call a function  
+
+* [Calling a function with values as arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-values-as-arguments)   
+* [Calling a function with variables as arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-variables-as-arguments)   
+* [Calling a function with values from an expression](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-values-from-an-expression) 
+* [Calling a function with variables with positional arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-variables-with-positional-arguments)  
+* [calling an automatic function](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-an-automatic-function)  
+* [calling a function with variables with reference of variables](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-variables-with-reference-of-variables)   
+* [calling a function with a void return type](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-a-void-return-type)   
+* [calling a function with return an array](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-return-an-array)  
+* [calling a function from an expression that returns an array](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-from-an-expression-that-returns-an-array)      
+* [Calling a task from function(exceptional case by using fork and join_none)](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-task-from-a-function)  
+
+
+## Calling a function with values as arguments
 
 **Example:**  
-`for (int i=1;i<=5;i++)`  
-`begin`   
-`$display(" Iteration %0d ",i);`   
-`end`  
-`$display(" out of loop ");`
 
- In the above example, i is the variable initialized and declared as 1, here i is the local scope only means we can't use i out of for loop. In condition i should be less than or equal to 5 means for loop statements will be executed if the value of i is matched with condition or else comes out of the loop and the last part is the modifier which is incrementing i value by 1.  
+          int result;  
+          initial  
+          begin  
+          result=sum(5,6);  
+          $display("\treturned from function and");  
+          $display("\tstored the value of sum in result");    
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,result);     
+          end  
+          function int sum(int var1,var2)    
+          $display("entered into function");   
+          return var1+var2;  
+          endfunction   
 
-**Flowchart:**  
+Here in the above example function name is sum which is of return type int i.e., it has return a one int value only.  
 
-![forloop](https://user-images.githubusercontent.com/110412468/188261911-62cacd1a-ee35-427a-8247-27f25a6fef28.png)
+**Flowchart:**
+
+![function flowchart - Copy](https://user-images.githubusercontent.com/110412468/188573070-fc9e6eef-762a-44a5-8adf-3957dbbeaf91.png)  
 
 **output:**  
-![for1](https://user-images.githubusercontent.com/110412468/188284411-8bbf4704-d0a5-4f19-8ad3-9dc068d30d31.png)  
+![func pass by val1](https://user-images.githubusercontent.com/110412468/188588577-c1aef74b-1d62-4b46-adb3-7b43662f042b.png)
 
+In the above example, the result is a variable declared as int to store the result of the function sum.  
+when the sum function is executed, the simulator checks for the function named sum is present or not, if yes then compares the arguments and return the type of function if all match then it proceeds with statements of the function. Then the value 5 is stored in var1, and 6 is stored in var2 After entering into the function it will display entered into function, and next, it will return the value of var1+var2 which will be caught by the variable result and displayed in the next line.
 
-As per the flowchart initially, i is 1 so the condition satisfies and performs display statement and prints as "iteration 1" and then goes to modifier and increments i, check the condition again and so on till i=5, now after 5 i is incremented to 6 then checks condition which is failed so comes out of the loop.
+## Calling a function with variables as arguments   
 
-**Github lab code link:**  
-**Github lab output link:**   
+**Example:**  
 
-Note: If you use a local scope variable outside then the compiler throughs an error as shown below.
+          int result,a=5,b=6;    
+          initial  
+          begin  
+          $display("\tcalling the function");  
+          result=sum(a,b);  
+          $display("\treturned from function and");  
+          $display("\tstored the value of sum in result");  
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,result);    
+          end  
+          function int sum(input int a,b)  
+          $display("entered into function");   
+          return a+b;  
+          endfunction  
+ 
+**Flowchart:**  
 
-![for error1](https://user-images.githubusercontent.com/110412468/188284390-190b7e96-887b-4234-9aaa-56303b6afc80.png)
+![function flowchart - Copy (2)](https://user-images.githubusercontent.com/110412468/188593202-c0bb5016-f856-4a55-ba94-0d45826642db.png)  
 
+**output:**  
 
+![func pass by variables1](https://user-images.githubusercontent.com/110412468/188593334-04c163c0-df7c-4ddf-9dc0-832bf29a9bad.png)  
 
+This is almost similar to the example of passing by values but here will just pass the values by storing the values in variables so that the same line can be reusable if needed and here the variables called in initial module a&b are different than the a&b in function i.e., they have separate memory if any change is made in function on variables a&b then it won't be reflected with values of main modules a&b until a&b are declared as global. 
+Here in the functional declaration we also mentioned input for variables whereas in the first example we didn't mention it, so we can give the directions of arguments if necessary and only one output is possible for functions.
 
-***
-
-### Nested for loop
-
-**Syntax:**  
-`for ( Initialization ; condition ; modifier )`    
-`begin`  
-`statements;`
-`for ( Initialization ; condition ; modifier )`
-`begin`  
-`statements;`
-`end`   
-`end`  
+## Calling a function with values from an expression  
 
 **Example:**   
 
-`for (int i=1;i<=2;i++)`  
-`begin`  
-`$display("\n\t%0d Table:\n",i);`  
-`for(int j=1,k=0;j<=10;j++)`   
-`begin`  
-`k=i*j;`  
-`$display("\t %0d X %0d = %0d",i,j,k);`  
-`end`  
-`end`  
-
-In the above example we are using nested for loop to print tables, so took i as table number and j for going from 1-10 and k to store the value of multiplication. Here observe that j & k are used at the same initialization and you can do the same for conditions and modifiers also to have multi variables at a time.
+          initial  
+          begin   
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,sum(5,6));    
+          end  
+          function int sum(int var1,var2)  
+          $display("entered into function");   
+          return var1+var2;  
+          endfunction  
 
 **output:**  
-![table loop1](https://user-images.githubusercontent.com/110412468/188284380-5c87ad4b-8990-4abd-bea0-177beefece59.png)  
 
-In this i,j& k are used as i X j = k, so i is range from 1-2 and each has j from 1-10 and k is storing and printing using display statements.    
+![func call from display1](https://user-images.githubusercontent.com/110412468/188594048-7d9f5443-493d-4b26-805c-9e3e5f9c897d.png)    
 
-**Github lab code link:**    
-**Github lab output link:**    
+In the above example, we didn't use any variables to store the values of the return type of the function, function is called directly from the display statement where the return value is passed to the display statement or else can be used in any expression i.e., function can be called as part of an expression (if we want to add 3 values of 4,5,6 then we can use as 4+sum(5,6).)  
 
-**Advantages:**
-* Readable
-* syntax will be easier(can mention all initialization,condition, modifier in a single place)  
+## Calling a function with variables with positional arguments  
 
-**limitations:**  
-* variables initialized are only local.  
+**Example:**   
 
-***
-## 5.foreach 
+          initial  
+          begin   
+          result=sum(.var1(5),.var2(6));  
+          $display("\treturned from function and");  
+          $display("\tstored the value of sum in result");  
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,result);      
+          end  
+          function int sum(int var1,var2)  
+          $display("entered into function");   
+          return var1+var2;  
+          endfunction  
 
-This loop is an upgraded version of for loop for traversing through each element of an array. This iterates through index 0 till the size of an array mentioned.
-
-foreach is a shorter version of the following for loop  
-`for(int i=0;i<$size(array);i++)`
-
-
-**Syntax:**  
-`foreach(array[i])`  
-`begin`  
-`statement1;`  
-`statement2`  
-`.`   
-`.`  
-`statementN;`  
-`end`    
-
-**Example:**  
-`int array[5]`  
-`foreach(array[i])`    
-`begin`     
-`array[i]=i;`   
-`$display("\tarray[%0d]=%0d",i,array[i]);`    
-`end`    
-`$display(" out of loop ");`  
-
-In the above example, a fixed array of size 5 is taken, using a foreach loop to traverse through each element, and executes the statements of the foreach loop from array[0] to array[4].  
+**output:**  
   
+![func pass by positional1](https://user-images.githubusercontent.com/110412468/188599306-fc055066-b27a-4c07-8159-ea5ee63d940f.png)  
+
+In the above example, we are calling the function using positional arguments i.e., value 5 is pointed to var1 of the function and 6 to var2 and then after works as a normal function only.
+
+## calling an automatic function  
+
+**syntax:**  
+`function automatic function_name(arguments);`  
+
+**Example: **  
+
+          task sum(int a, int b);  
+          #2;  
+          $display("\t @ %0t ns the sum in static is %0d",$time, a+b);  
+          endtask   
+          task automatic sum_auto(int a, int b);  
+          #2;  
+          $display("\t @ %0t ns the sum in automatic is %0d",$time, a+b);  
+          endtask  
+
+          initial  
+          begin  
+          $display("\t ----sum using static & automatic function----");  
+          fork  
+          begin  
+          sum(2,3);  
+          sum_auto(2,3);  
+          end  
+          begin  
+          #1;  
+          sum(3,4);  
+          sum_auto(3,4); 
+          end  
+          join  
+          end  
+
+Here we are using the function with an automatic keyword which means whenever the function is called the new memory is created whereas in static the same memory is used whenever the function is called.   
+
+**output:**  
+
+![func automatic1](https://user-images.githubusercontent.com/110412468/188612191-0375c8f2-8c42-46f6-a151-e1ffe005203f.png)  
+  
+In the above example, we created two functions one is static & other is automatic and calling the sum function twice in the fork so runs parallel and runs concurrently so in the static function the previous memory is overwritten with the old values so that's why lost the data of sum which is 5 but in automatic, it was showing as expected, so whenever automatic is used new memory is allocated for every call.  
+
+
+## calling a function with variables with reference of variables  
+
+**syntax:**  
+`function automatic data_type function_name(ref arguments);`    
 
 **Flowchart:**  
 
-![foreach flowchart](https://user-images.githubusercontent.com/110412468/188263683-d16a12a4-b6a5-4dc5-aa13-20cade36fd31.PNG)
+![function flowchart - Copy (3)](https://user-images.githubusercontent.com/110412468/188602682-44e19404-dd9e-451a-a83d-6f317841550e.png)
 
+**Example:**   
+
+          int result,addend,augend;  
+          initial  
+          begin   
+          addend=5;  
+          augend=6;  
+          $display("\tBefore calling function -> addend = %0d , augend = %0d",addend,augend);  
+          $display("\tcalling the functions");  
+          result=sum_without_ref(addend,augend);  
+          $display("\tafter calling function without ref -> addend = %0d, augend =%0d",addend,augend);  
+          result=sum_with_ref(addend,augend);  
+          $display("\tafter calling function with ref -> addend = %0d, augend =%0d",addend,augend);  
+          end  
+          function automatic int sum_with_ref(ref int var1,var2);  
+          int temp;  
+          $display("\n\tentered into with ref function");  
+          temp=var1;  
+          var1=var2;  
+          var2=temp;  
+          $display("\tswapped variables by using ref ");  
+          return var1+var2;  
+          endfunction : sum_with_ref  
+
+          function int sum_without_ref(input int var1,var2);  
+          int temp;  
+          $display("\n\tentered into without ref function");  
+          temp=var1;  
+          var1=var2;  
+          var2=temp;  
+          $display("\tswapped variables by without using ref ");  
+          return var1+var2;  
+          endfunction : sum_without_ref  
+
+when calling the function by passing variables reference, need to mention the keywords automatic and as well as ref for the arguments as shown in the above example.  
 
 **output:**  
-![foreach1](https://user-images.githubusercontent.com/110412468/188284453-97501f0b-3bd3-4231-bc70-2bb179409464.png)  
-
-As per the flowchart initially checks for the size of the array, as it is >0, so proceeds to execution of foreach statements i.e., assigns array[0]=0 and displaying the same and then increments i value by 1 and repeats the same until array[4]. Then at array[5] condition is failing because the array size is 5 only (i.e., 0,1,2,3,4) comes out of loop.
-
-**Github lab code link:**  
-**Github lab output link:**   
-
-The same functionality of above program we can achieve by using for loop as following line replaced with foreach.  
-
-`for(int i=0;i<$size(array);i++)`  
-
-The following is the snap of output of foreach using for loop
-**output of foreach using for loop:**  
-![foreach usign for 1](https://user-images.githubusercontent.com/110412468/188284443-a376de17-b164-427e-98f4-659f6c6a2ccc.png)  
-
-
-**Github lab code link:**   
-**Github lab output link:**  
-
-**Note:** we can use nested foreach similarly as used in nested for loop and can access multidimensional arrays.  
-
-**Advantages:**  
-* syntax is easier.
-* Readable
-**limitations:**  
-
-* It is only used for arrays  
-* Modifier is not accessible(if we want to store array only in even positions then foreach not good option) 
-* Cannot traverse through array in reverse fashion  
   
-***
-## 6.forever  
+![func pass by ref1](https://user-images.githubusercontent.com/110412468/188600795-1c972676-f695-4f83-8fcf-b2567a85cd43.png)  
 
-The forever loop name itself says that it will run forever i.e., throughout the simulation or forcefully shut down the forever loop.  
-It is similar to the always procedural block in System Verilog but generally, it's not possible to use always in classes to achieve that concept we can make use of this forever loop.  
-If we use a forever loop without force stop the compiler will hang.
-There are two ways to stop forever, they are   
-* $finish;
-* break;
+In the above example, here trying to call the function by passing the variables reference which means the values addend and augend in the main module and in the automatic function both share the same space of memory. In the example mentioned both static and automatic were given the sum and swapped the variables which are performed in automatic but not in static function.   
+ 
+## calling a function with a void return type  
 
-* ### forever with $finish:
-forever loop doesn't have any conditions as the number of times to repeat the loop is infinite so no condition is needed.
-**Syntax:**  
-`forever`  
-`begin`  
-`statement1;`  
-`statement2`  
-`.`   
-`.`  
-`statementN;`  
-`end`    
+**syntax:**  
+//type casting  
+`void'(function_name(arguments));`  
+ or  
+//declaring the function as void type which doesn't return any value.   
+`function void function_name(arguments);`  
 
 **Example:**  
-`forever`  
-`begin`   
-`$display("\t @ %0d ns Iteration %0d",$time,a);`  
-`a++;`  
-`#4;`  
-`end`  
-`initial begin`  
-`#20 $display("\n\t@ %0d ns Stopped using $finish",$time);`  
-`$finish;`  
-`end`  
-  
-In the above example, forever is used which is having display statement and increment a and a 4ns delay for every repetition like that it will run forever but in another initial block there is $finish which will stop the simulation so this stops the forever also.
 
-
-**Flowchart:**  
-  
-![forever finish](https://user-images.githubusercontent.com/110412468/188265756-3184f9c5-fc3e-4597-b10b-b096416f339a.png)
+          initial  
+          begin  
+          void'(display("\t ----output for function void return type-----"));  
+          void'(display("\t passing string to function for displaying"));  
+          end  
+          function int display(string str);  
+          $display("%s",str);  
+          return 0;  
+          endfunction: display  
 
 **output:**   
-![forever using finish1](https://user-images.githubusercontent.com/110412468/188284468-0ab76b2c-abde-49f4-84dc-5c603adfcf3d.PNG)  
 
+![func return void1](https://user-images.githubusercontent.com/110412468/188607672-a724034e-477d-4467-aa18-08e57e5c74be.png)
 
-As the forever doesn't have any condition it simply enters and displays a value and then a is incremented and a 4ns delay is introduced so for every 4ns the output is getting printed and at 20 ns $display and prints stopped using $finish is executed in second initial module as well as $finish is called in which will terminate the simulation.
+In the example, we are calling the function but don't care about the return value of the function, but if we don't mention then the compiler will through warning so in that case will use the convert the function data type to void or else can ignore at function calling point by using the type conversion 
 
-**Github lab code link:**  
-**Github lab output link:**   
+## calling a function with return an array
 
-* ### forever with break:  
-
-**Syntax:**  
-`forever`  
-`begin`  
-`statement1;`  
-`statement2`  
-`.`   
-`.`  
-`statementN;`  
-`end`    
+**syntax:**  
+`int array_name[size];`  
+`function function_name(array_name);`  
 
 **Example:**  
-`forever`  
-`begin`  
-`$display("\t @ %0d ns Iteration %0d",$time,a);`  
-`a++;`  
-`#4;`  
-`if(a>8)`  
-`break;`  
-`end`   
-`$display("\n\t@ %0d ns Stopped using break",$time);`   
-`end`  
-  
-This is similar example of forever with $finish but here we have used break condition instead of $finish based on a value greater than 8.
+
+          int array[5];  
+          void'(fun_arr(array));  
+          $display("\treturned from function");  
+          $display("\n\t@ %0t ns, Array elements = %0p",$time,array);  
+          end  
+          function automatic int fun_arr(ref int arr[5]);  
+          $display("\tEntered the function");  
+          foreach(arr[i])begin  
+          arr[i]=i+1;  
+          end  
+          $display("\t values assigned to array elements starts from 1");  
+          return arr[5];  
+          endfunction  
+
+**output:**  
+
+![func return arr1](https://user-images.githubusercontent.com/110412468/188604840-93f11301-2bff-48e8-b54e-cee307a35de9.png)  
+
+In this example, calling the function with an array, initially took an empty array of int type so will have all 0's initially and in function assigning the values starting from 1 and incrementing by 1 value and assigning for each index of the array with help of foreach loop, here we used reference so the arr and array both are same. 
+
+
+## Calling a function from an expression that returns an array
+
+**Example:**  
+
+          typedef int array[5];  
+          array array_hndl;  
+          initial  
+          begin  
+          $display("\n\t@ %0t ns, Array elements = %0p",$time,fun_arr(array_hndl));  
+
+          function array fun_arr(int arr[5]);  
+          $display("\tEntered into the function");  
+          foreach(arr[i])begin  
+          arr[i]=i+1;  
+          end
+          $display("\tvalues assigned to array elements starts from 1");  
+          array_hndl=arr;  
+          return array_hndl;  
+          endfunction  
+
+**output:**   
+
+![func array from display1](https://user-images.githubusercontent.com/110412468/188615368-51613153-5cc7-4698-820e-e22fe12e0d43.png)  
+
+In the example, we are calling a function from a display that returns an array where we need to create a data type using a typedef as mentioned in code with the array and size and make use of that data type and call the function, note that you need to change the function return type to the typedef type.
+
+If using a normal array and trying to call the function from an expression, then the function will return only 0 as one value, not even an array, and shows as follows.   
+
+![err](https://user-images.githubusercontent.com/110412468/188617693-4cf80a27-c8fe-4437-8f85-35ec9c6665da.PNG)  
+
+## Calling a task from a function  
+
+In general, calling a task from a function is illegal, the compiler will through an array but there is an exceptional case for that, the task can be called from a function by using a fork join_none as sown in the following example.
+
+**Example:**  
+
+          initial  
+          begin
+          $display("\t@ %0t ns, In the initial block",$time);  
+          $display("\tcalling function");  
+          #1 void'(function_call);  
+          end  
+
+          function function_call;  
+          fork  
+          $display( "\t@ %0t ns I'm in function",$time);  
+          $display("\t@ %0t ns, calling task from func",$time);  
+          task_call;  
+          join_none  
+          endfunction  
+
+          task task_call;  
+          #1 $display( "\t@ %0t ns , I'm in task",$time);  
+          #1 $display("\t@ %0t ns,leaving from task",$time);  
+          endtask  
 
 
 **Flowchart:**  
-  
-![forever break](https://user-images.githubusercontent.com/110412468/188266175-5b081e46-62ac-4be8-8dd6-9bbf11e397d5.png)
+
+![task from func](https://user-images.githubusercontent.com/110412468/188619777-ff448c85-170e-4604-a466-779d621944c3.png)
+
+**output:**   
+ 
+![task from func1](https://user-images.githubusercontent.com/110412468/188620923-5148ad27-001e-496a-8c10-918cf0c93e65.png)
 
 
-**output:**  
-![forever using break1](https://user-images.githubusercontent.com/110412468/188284478-a5724ff5-5b7f-445c-b36b-309dbd386c68.PNG)  
-
-As the forever doesn't have any condition it simply enters and displays a value and then a is incremented and a 4ns delay is introduced so for every 4ns the output is getting printed after a value greater than 8 then enters into if block which has a break which moves simulator to out of the loop.
-
-**Github lab code link:**  
-**Github lab output link:**   
-
-**advantages:**  
-* we cant use always block inside an always or a class there this forever is used and can achieve the same job  
-**limitations:**  
-* If we don't quit the forever then the simulator will hang.
-
-***
+In the initial block, called a function that has some statements and calls a task inside the fork join_none so that the task from a function can be accomplished, here at 0 ns the simulator is in the initial block and a func is called, then @1 ns it printed that I'm in function and task is called @1ns in func and from there simulator goes to task, @2ns it prints I'm in task and waits for 1ns more and leaving the task.
