@@ -310,4 +310,38 @@ If using a normal array and trying to call the function from an expression, then
 
 ## Calling a task from a function  
 
-In general calling a task from a function is illegal, the compiler will through an array but 
+In general, calling a task from a function is illegal, the compiler will through an array but there is an exceptional case for that, the task can be called from a function by using a fork join_none as sown in the following example.
+
+**Example:**  
+
+`initial`  
+`begin`
+`$display("\t@ %0t ns, In the initial block",$time);`  
+`$display("\tcalling function");`  
+`#1 void'(function_call);`  
+`end`  
+
+`function function_call;`  
+`fork`  
+`$display( "\t@ %0t ns I'm in function",$time);`  
+`$display("\t@ %0t ns, calling task from func",$time);`  
+`task_call;`  
+`join_none`  
+`endfunction`  
+
+`task task_call;`  
+`#1 $display( "\t@ %0t ns , I'm in task",$time);`  
+`#1 $display("\t@ %0t ns,leaving from task",$time);`  
+`endtask`  
+
+
+**Flowchart:**  
+
+![task from func](https://user-images.githubusercontent.com/110412468/188619777-ff448c85-170e-4604-a466-779d621944c3.png)
+
+**output:**   
+ 
+![task from func1](https://user-images.githubusercontent.com/110412468/188620923-5148ad27-001e-496a-8c10-918cf0c93e65.png)
+
+
+In the initial block, called a function that has some statements and calls a task inside the fork join_none so that the task from a function can be accomplished, here at 0 ns the simulator is in the initial block and a func is called, then @1 ns it printed that I'm in function and task is called @1ns in func and from there simulator goes to task, @2ns it prints I'm in task and waits for 1ns more and leaving the task.
