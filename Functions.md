@@ -24,16 +24,16 @@ syntax :
 
 There are a lot of variations to call a function  
 
-* [Calling a function with values as arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/_new#calling-a-function-with-values-as-arguments)   
-* [Calling a function with variables as arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/_new#calling-a-function-with-variables-as-arguments)   
-* [Calling a function with values from the display statement or in an expression](https://github.com/HemanthVeeramalla/control_flow/wiki/_new#calling-a-function-with-values-from-the-display-statement-or-in-an-expression) 
-* [Calling a function with variables with positional arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/_new#calling-a-function-with-variables-with-positional-arguments)  
-* [calling a function with variables with reference of variables](https://github.com/HemanthVeeramalla/control_flow/wiki/_new#calling-a-function-with-variables-with-reference-of-variables)   
-* calling a function with return an array.  
-* calling a function with return an array from the display or in an expression.  
-* calling a function with a void return type.  
-* calling an automatic function.  
-* Calling a task from function(exceptional case by using fork and join_none).  
+* [Calling a function with values as arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-values-as-arguments)   
+* [Calling a function with variables as arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-variables-as-arguments)   
+* [Calling a function with values from an expression](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-values-from-an-expression) 
+* [Calling a function with variables with positional arguments](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-variables-with-positional-arguments)  
+* [calling an automatic function....]()  
+* [calling a function with variables with reference of variables](https://github.com/HemanthVeeramalla/control_flow/wiki/Functions#calling-a-function-with-variables-with-reference-of-variables)   
+* [calling a function with a void return type....]()   
+* [calling a function with return an array....]()  
+* [calling a function from an expression that returns an array....]()      
+* [Calling a task from function(exceptional case by using fork and join_none).....]()  
 
 
 ## Calling a function with values as arguments
@@ -92,7 +92,7 @@ when the sum function is executed, the simulator checks for the function named s
 This is almost similar to the example of passing by values but here will just pass the values by storing the values in variables so that the same line can be reusable if needed and here the variables called in initial module a&b are different than the a&b in function i.e., they have separate memory if any change is made in function on variables a&b then it won't be reflected with values of main modules a&b until a&b are declared as global. 
 Here in the functional declaration we also mentioned input for variables whereas in the first example we didn't mention it, so we can give the directions of arguments if necessary and only one output is possible for functions.
 
-## Calling a function with values from the display statement or in an expression  
+## Calling a function with values from an expression  
 
 **Example:**   
 `initial`  
@@ -130,6 +130,47 @@ In the above example, we didn't use any variables to store the values of the ret
 ![func pass by positional1](https://user-images.githubusercontent.com/110412468/188599306-fc055066-b27a-4c07-8159-ea5ee63d940f.png)  
 
 In the above example, we are calling the function using positional arguments i.e., value 5 is pointed to var1 of the function and 6 to var2 and then after works as a normal function only.
+
+## calling an automatic function  
+
+**syntax:**  
+`function automatic function_name(arguments);`  
+
+**Example: **  
+
+`task sum(int a, int b);`  
+`#2;`  
+ `$display("\t @ %0t ns the sum in static is %0d",$time, a+b);`  
+`endtask`   
+`task automatic sum_auto(int a, int b);`  
+`#2;`  
+`$display("\t @ %0t ns the sum in automatic is %0d",$time, a+b);`  
+`endtask`  
+
+`initial`  
+`begin`  
+`$display("\t ----sum using static & automatic function----");`  
+`fork`  
+`begin`  
+`sum(2,3);`  
+ `sum_auto(2,3);`  
+`end`  
+`begin`  
+`#1;`  
+`sum(3,4);`  
+`sum_auto(3,4);` 
+`end`  
+`join`  
+`end`  
+
+Here we are using the function with an automatic keyword which means whenever the function is called the new memory is created whereas in static the same memory is used whenever the function is called.   
+
+**output:**  
+
+![func automatic1](https://user-images.githubusercontent.com/110412468/188612191-0375c8f2-8c42-46f6-a151-e1ffe005203f.png)  
+  
+In the above example, we created two functions one is static & other is automatic and calling the sum function twice in the fork so runs parallel and runs concurrently so in the static function the previous memory is overwritten with the old values so that's why lost the data of sum which is 5 but in automatic, it was showing as expected, so whenever automatic is used new memory is allocated for every call.  
+
 
 ## calling a function with variables with reference of variables  
 
@@ -181,3 +222,92 @@ when calling the function by passing variables reference, need to mention the ke
 
 In the above example, here trying to call the function by passing the variables reference which means the values addend and augend in the main module and in the automatic function both share the same space of memory. In the example mentioned both static and automatic were given the sum and swapped the variables which are performed in automatic but not in static function.   
  
+## calling a function with a void return type  
+
+**syntax:**  
+//type casting  
+`void'(function_name(arguments));`  
+ or  
+//declaring the function as void type which doesn't return any value.   
+`function void function_name(arguments);`  
+
+**Example:**  
+
+`initial`  
+`begin`  
+`void'(display("\t ----output for function void return type-----"));`  
+`void'(display("\t passing string to function for displaying"));`  
+`end`  
+`function int display(string str);`  
+`$display("%s",str);`  
+`return 0;`  
+`endfunction: display`  
+
+**output:**   
+
+![func return void1](https://user-images.githubusercontent.com/110412468/188607672-a724034e-477d-4467-aa18-08e57e5c74be.png)
+
+In the example, we are calling the function but don't care about the return value of the function, but if we don't mention then the compiler will through warning so in that case will use the convert the function data type to void or else can ignore at function calling point by using the type conversion 
+
+## calling a function with return an array
+
+**syntax:**  
+`int array_name[size];`  
+`function function_name(array_name);`  
+
+**Example:**  
+
+`int array[5];`  
+`void'(fun_arr(array));`  
+`$display("\treturned from function");`  
+`$display("\n\t@ %0t ns, Array elements = %0p",$time,array);`  
+`end`  
+`function automatic int fun_arr(ref int arr[5]);`  
+`$display("\tEntered the function");`  
+`foreach(arr[i])begin`  
+`arr[i]=i+1;`  
+`end`  
+`$display("\t values assigned to array elements starts from 1");`  
+`return arr[5];`  
+`endfunction`  
+
+**output:**  
+
+![func return arr1](https://user-images.githubusercontent.com/110412468/188604840-93f11301-2bff-48e8-b54e-cee307a35de9.png)  
+
+In this example, calling the function with an array, initially took an empty array of int type so will have all 0's initially and in function assigning the values starting from 1 and incrementing by 1 value and assigning for each index of the array with help of foreach loop, here we used reference so the arr and array both are same. 
+
+
+## Calling a function from an expression that returns an array
+
+**Example:**  
+
+`typedef int array[5];`  
+`array array_hndl;`  
+`initial`  
+`begin`  
+`$display("\n\t@ %0t ns, Array elements = %0p",$time,fun_arr(array_hndl));`  
+
+`function array fun_arr(int arr[5]);`  
+`$display("\tEntered into the function");`  
+`foreach(arr[i])begin`  
+`arr[i]=i+1;`  
+`end`
+`$display("\tvalues assigned to array elements starts from 1");`  
+`array_hndl=arr;`  
+`return array_hndl;`  
+`endfunction`  
+
+**output:**   
+
+![func array from display1](https://user-images.githubusercontent.com/110412468/188615368-51613153-5cc7-4698-820e-e22fe12e0d43.png)  
+
+In the example, we are calling a function from a display that returns an array where we need to create a data type using a typedef as mentioned in code with the array and size and make use of that data type and call the function, note that you need to change the function return type to the typedef type.
+
+If using a normal array and trying to call the function from an expression, then the function will return only 0 as one value, not even an array, and shows as follows.   
+
+![err](https://user-images.githubusercontent.com/110412468/188617693-4cf80a27-c8fe-4437-8f85-35ec9c6665da.PNG)  
+
+## Calling a task from a function  
+
+In general calling a task from a function is illegal, the compiler will through an array but 
