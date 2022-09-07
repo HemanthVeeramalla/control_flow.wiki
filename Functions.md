@@ -39,18 +39,19 @@ There are a lot of variations to call a function
 ## Calling a function with values as arguments
 
 **Example:**  
-`int result;`  
-`initial`  
-`begin`  
-`result=sum(5,6);`  
-`$display("\treturned from function and");`  
-`$display("\tstored the value of sum in result");`  
-`$display("\n\t@ %0t ns, value of sum is %0d",$time,result);`    
-`end`  
-`function int sum(int var1,var2)`  
-`$display("entered into function");`   
-`return var1+var2;`  
-`endfunction`  
+
+          int result;  
+          initial  
+          begin  
+          result=sum(5,6);  
+          $display("\treturned from function and");  
+          $display("\tstored the value of sum in result");    
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,result);     
+          end  
+          function int sum(int var1,var2)    
+          $display("entered into function");   
+          return var1+var2;  
+          endfunction   
 
 Here in the above example function name is sum which is of return type int i.e., it has return a one int value only.  
 
@@ -67,19 +68,20 @@ when the sum function is executed, the simulator checks for the function named s
 ## Calling a function with variables as arguments   
 
 **Example:**  
-`int result,a=5,b=6;`    
-`initial`  
-`begin`  
-`$display("\tcalling the function");`  
-`result=sum(a,b);`  
-`$display("\treturned from function and");`  
-`$display("\tstored the value of sum in result");`  
-`$display("\n\t@ %0t ns, value of sum is %0d",$time,result);`    
-`end`  
-`function int sum(input int a,b)`  
-`$display("entered into function");`   
-`return a+b;`  
-`endfunction`  
+
+          int result,a=5,b=6;    
+          initial  
+          begin  
+          $display("\tcalling the function");  
+          result=sum(a,b);  
+          $display("\treturned from function and");  
+          $display("\tstored the value of sum in result");  
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,result);    
+          end  
+          function int sum(input int a,b)  
+          $display("entered into function");   
+          return a+b;  
+          endfunction  
  
 **Flowchart:**  
 
@@ -95,14 +97,15 @@ Here in the functional declaration we also mentioned input for variables whereas
 ## Calling a function with values from an expression  
 
 **Example:**   
-`initial`  
-`begin`   
-`$display("\n\t@ %0t ns, value of sum is %0d",$time,sum(5,6));`    
-`end`  
-`function int sum(int var1,var2)`  
-`$display("entered into function");`   
-`return var1+var2;`  
-`endfunction`  
+
+          initial  
+          begin   
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,sum(5,6));    
+          end  
+          function int sum(int var1,var2)  
+          $display("entered into function");   
+          return var1+var2;  
+          endfunction  
 
 **output:**  
 
@@ -113,17 +116,18 @@ In the above example, we didn't use any variables to store the values of the ret
 ## Calling a function with variables with positional arguments  
 
 **Example:**   
-`initial`  
-`begin`   
-`result=sum(.var1(5),.var2(6));`  
-`$display("\treturned from function and");`  
-`$display("\tstored the value of sum in result");`  
-`$display("\n\t@ %0t ns, value of sum is %0d",$time,result);`      
-`end`  
-`function int sum(int var1,var2)`  
-`$display("entered into function");`   
-`return var1+var2;`  
-`endfunction`  
+
+          initial  
+          begin   
+          result=sum(.var1(5),.var2(6));  
+          $display("\treturned from function and");  
+          $display("\tstored the value of sum in result");  
+          $display("\n\t@ %0t ns, value of sum is %0d",$time,result);      
+          end  
+          function int sum(int var1,var2)  
+          $display("entered into function");   
+          return var1+var2;  
+          endfunction  
 
 **output:**  
   
@@ -138,30 +142,30 @@ In the above example, we are calling the function using positional arguments i.e
 
 **Example: **  
 
-`task sum(int a, int b);`  
-`#2;`  
- `$display("\t @ %0t ns the sum in static is %0d",$time, a+b);`  
-`endtask`   
-`task automatic sum_auto(int a, int b);`  
-`#2;`  
-`$display("\t @ %0t ns the sum in automatic is %0d",$time, a+b);`  
-`endtask`  
+          task sum(int a, int b);  
+          #2;  
+          $display("\t @ %0t ns the sum in static is %0d",$time, a+b);  
+          endtask   
+          task automatic sum_auto(int a, int b);  
+          #2;  
+          $display("\t @ %0t ns the sum in automatic is %0d",$time, a+b);  
+          endtask  
 
-`initial`  
-`begin`  
-`$display("\t ----sum using static & automatic function----");`  
-`fork`  
-`begin`  
-`sum(2,3);`  
- `sum_auto(2,3);`  
-`end`  
-`begin`  
-`#1;`  
-`sum(3,4);`  
-`sum_auto(3,4);` 
-`end`  
-`join`  
-`end`  
+          initial  
+          begin  
+          $display("\t ----sum using static & automatic function----");  
+          fork  
+          begin  
+          sum(2,3);  
+          sum_auto(2,3);  
+          end  
+          begin  
+          #1;  
+          sum(3,4);  
+          sum_auto(3,4); 
+          end  
+          join  
+          end  
 
 Here we are using the function with an automatic keyword which means whenever the function is called the new memory is created whereas in static the same memory is used whenever the function is called.   
 
@@ -182,37 +186,38 @@ In the above example, we created two functions one is static & other is automati
 ![function flowchart - Copy (3)](https://user-images.githubusercontent.com/110412468/188602682-44e19404-dd9e-451a-a83d-6f317841550e.png)
 
 **Example:**   
-`int result,addend,augend;`  
-`initial`  
-`begin`   
-`addend=5;`  
-`augend=6;`  
-`$display("\tBefore calling function -> addend = %0d , augend = %0d",addend,augend);`  
-`$display("\tcalling the functions");`  
-`result=sum_without_ref(addend,augend);`  
-`$display("\tafter calling function without ref -> addend = %0d, augend =%0d",addend,augend);`  
-`result=sum_with_ref(addend,augend);`  
-`$display("\tafter calling function with ref -> addend = %0d, augend =%0d",addend,augend);`  
-`end`  
-`function automatic int sum_with_ref(ref int var1,var2);`  
-`int temp;`  
-`$display("\n\tentered into with ref function");`  
-`temp=var1;`  
-`var1=var2;`  
-`var2=temp;`  
-`$display("\tswapped variables by using ref ");`  
-`return var1+var2;`  
-`endfunction : sum_with_ref`  
 
-`function int sum_without_ref(input int var1,var2);`  
-`int temp;`  
-`$display("\n\tentered into without ref function");`  
-`temp=var1;`  
-`var1=var2;`  
-`var2=temp;`  
-`$display("\tswapped variables by without using ref ");`  
-`return var1+var2;`  
-`endfunction : sum_without_ref`  
+          int result,addend,augend;  
+          initial  
+          begin   
+          addend=5;  
+          augend=6;  
+          $display("\tBefore calling function -> addend = %0d , augend = %0d",addend,augend);  
+          $display("\tcalling the functions");  
+          result=sum_without_ref(addend,augend);  
+          $display("\tafter calling function without ref -> addend = %0d, augend =%0d",addend,augend);  
+          result=sum_with_ref(addend,augend);  
+          $display("\tafter calling function with ref -> addend = %0d, augend =%0d",addend,augend);  
+          end  
+          function automatic int sum_with_ref(ref int var1,var2);  
+          int temp;  
+          $display("\n\tentered into with ref function");  
+          temp=var1;  
+          var1=var2;  
+          var2=temp;  
+          $display("\tswapped variables by using ref ");  
+          return var1+var2;  
+          endfunction : sum_with_ref  
+
+          function int sum_without_ref(input int var1,var2);  
+          int temp;  
+          $display("\n\tentered into without ref function");  
+          temp=var1;  
+          var1=var2;  
+          var2=temp;  
+          $display("\tswapped variables by without using ref ");  
+          return var1+var2;  
+          endfunction : sum_without_ref  
 
 when calling the function by passing variables reference, need to mention the keywords automatic and as well as ref for the arguments as shown in the above example.  
 
@@ -233,15 +238,15 @@ In the above example, here trying to call the function by passing the variables 
 
 **Example:**  
 
-`initial`  
-`begin`  
-`void'(display("\t ----output for function void return type-----"));`  
-`void'(display("\t passing string to function for displaying"));`  
-`end`  
-`function int display(string str);`  
-`$display("%s",str);`  
-`return 0;`  
-`endfunction: display`  
+          initial  
+          begin  
+          void'(display("\t ----output for function void return type-----"));  
+          void'(display("\t passing string to function for displaying"));  
+          end  
+          function int display(string str);  
+          $display("%s",str);  
+          return 0;  
+          endfunction: display  
 
 **output:**   
 
@@ -257,19 +262,19 @@ In the example, we are calling the function but don't care about the return valu
 
 **Example:**  
 
-`int array[5];`  
-`void'(fun_arr(array));`  
-`$display("\treturned from function");`  
-`$display("\n\t@ %0t ns, Array elements = %0p",$time,array);`  
-`end`  
-`function automatic int fun_arr(ref int arr[5]);`  
-`$display("\tEntered the function");`  
-`foreach(arr[i])begin`  
-`arr[i]=i+1;`  
-`end`  
-`$display("\t values assigned to array elements starts from 1");`  
-`return arr[5];`  
-`endfunction`  
+          int array[5];  
+          void'(fun_arr(array));  
+          $display("\treturned from function");  
+          $display("\n\t@ %0t ns, Array elements = %0p",$time,array);  
+          end  
+          function automatic int fun_arr(ref int arr[5]);  
+          $display("\tEntered the function");  
+          foreach(arr[i])begin  
+          arr[i]=i+1;  
+          end  
+          $display("\t values assigned to array elements starts from 1");  
+          return arr[5];  
+          endfunction  
 
 **output:**  
 
@@ -282,21 +287,21 @@ In this example, calling the function with an array, initially took an empty arr
 
 **Example:**  
 
-`typedef int array[5];`  
-`array array_hndl;`  
-`initial`  
-`begin`  
-`$display("\n\t@ %0t ns, Array elements = %0p",$time,fun_arr(array_hndl));`  
+          typedef int array[5];  
+          array array_hndl;  
+          initial  
+          begin  
+          $display("\n\t@ %0t ns, Array elements = %0p",$time,fun_arr(array_hndl));  
 
-`function array fun_arr(int arr[5]);`  
-`$display("\tEntered into the function");`  
-`foreach(arr[i])begin`  
-`arr[i]=i+1;`  
-`end`
-`$display("\tvalues assigned to array elements starts from 1");`  
-`array_hndl=arr;`  
-`return array_hndl;`  
-`endfunction`  
+          function array fun_arr(int arr[5]);  
+          $display("\tEntered into the function");  
+          foreach(arr[i])begin  
+          arr[i]=i+1;  
+          end
+          $display("\tvalues assigned to array elements starts from 1");  
+          array_hndl=arr;  
+          return array_hndl;  
+          endfunction  
 
 **output:**   
 
@@ -314,25 +319,25 @@ In general, calling a task from a function is illegal, the compiler will through
 
 **Example:**  
 
-`initial`  
-`begin`
-`$display("\t@ %0t ns, In the initial block",$time);`  
-`$display("\tcalling function");`  
-`#1 void'(function_call);`  
-`end`  
+          initial  
+          begin
+          $display("\t@ %0t ns, In the initial block",$time);  
+          $display("\tcalling function");  
+          #1 void'(function_call);  
+          end  
 
-`function function_call;`  
-`fork`  
-`$display( "\t@ %0t ns I'm in function",$time);`  
-`$display("\t@ %0t ns, calling task from func",$time);`  
-`task_call;`  
-`join_none`  
-`endfunction`  
+          function function_call;  
+          fork  
+          $display( "\t@ %0t ns I'm in function",$time);  
+          $display("\t@ %0t ns, calling task from func",$time);  
+          task_call;  
+          join_none  
+          endfunction  
 
-`task task_call;`  
-`#1 $display( "\t@ %0t ns , I'm in task",$time);`  
-`#1 $display("\t@ %0t ns,leaving from task",$time);`  
-`endtask`  
+          task task_call;  
+          #1 $display( "\t@ %0t ns , I'm in task",$time);  
+          #1 $display("\t@ %0t ns,leaving from task",$time);  
+          endtask  
 
 
 **Flowchart:**  
