@@ -1,6 +1,9 @@
 # Tasks
 
 Tasks are almost similar to Functions, but tasks can calculate multiple variables and return them using output or inout statements but are not necessary like function i.e., task is not a return type and tasks are capable of having time-consuming statements like #,@,wait. Task can call another task and functions also.
+![if else ladder fl](https://user-images.githubusercontent.com/110412468/188859709-23109915-2f57-4fde-8225-ea5dcdc393dc.png)
+![priority if fl - Copy](https://user-images.githubusercontent.com/110412468/188859741-d78c1bb7-758b-40dd-bfdc-fee08b961c97.png)
+![unique if fl](https://user-images.githubusercontent.com/110412468/188859768-dbc2fa70-a6ae-428d-9173-b8809534d9cc.png)
 
 **syntax:**  
 
