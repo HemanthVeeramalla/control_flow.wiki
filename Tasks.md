@@ -37,5 +37,16 @@ Tasks are almost similar to Functions, but tasks can calculate multiple variable
 
 **output:**  
 
+![simple task1](https://user-images.githubusercontent.com/110412468/188679971-23979b76-d9e2-4b50-80be-d274698b5407.png)  
 
+In the above example, a task named mul is called from initial module which is passing arguments multiplicand, multiplier as inputs, and result as output which is having a delay of 2 ns. In task, there will be no return but the result can be passed by mentioning as output as above.
+
+***
+
+# Automatic Task  
+
+A Task whenever declared as automatic then for every time calling the task the simulator will assign new memory.Generally tasks are static inside modules to make it automatic need to add automatic keyword as follows.
+
+**syntax:**   
+task automatic task_name()
 
