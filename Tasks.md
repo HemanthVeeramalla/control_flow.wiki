@@ -85,14 +85,125 @@ A Task whenever declared as automatic then for every time calling the task the s
 
 ![fact static automatic1](https://user-images.githubusercontent.com/110412468/188771167-73ea13ea-a670-4ff2-91f7-16db6aaeacdd.png)
 
-Here, took an example of finding an factorial using tasks which can explain difference between static & automatic perfectly, in example we gave number 5 to find factorial of 5. when silulation goes with automatic then for the no. 5 task is called, at loc1 in which there is a condition if num=5>2 so it again calls the task for finding factorial of num4 , here for a new call of task will create a new memory at loc2 and performs the task i.e., num=4>2 and and for no.3 at loc3 , and at loc4 for no.2 and at loc5 num=1 condition becomes false, so result assigns as 1 and then comes back to loc4, multiplies with no.2(i.e.,1 * 2), and then at loc3 resultwith no.3(1 * 2 * 3) and so on till loc1(1 * 2 * 3 * 4 * 5) which gives factorial of 5 = 120;
+Here, took an example of finding a factorial using tasks that can explain the difference between static & automatic perfectly, in the example we gave the number 5 to find factorial of 5. when simulation goes with automatic then for the no. 5 task is called, at loc1 in which there is a condition if num=5>2 so it again calls the task for finding factorial of num4, here for a new call of the task will create a new memory at loc2 and performs the task i.e., num=4>2 and for no.3 at loc3, and at loc4 for no.2 and at loc5 num=1 condition becomes false, so result assigns as 1 and then comes back to loc4, multiplies with no.2(i.e.,1 * 2), and then at loc3 result with no.3(1 * 2 * 3) and so on till loc1(1 * 2 * 3 * 4 * 5) which gives factorial of 5 = 120;
 
-But in case of static task, when task called initially, memory allocated at loc1 for num5 which internally has num5>2 then calls again for same task for fact of num4, which again makes use of loc1 again instead of new memory so 5 is overwritten with 4 which goes on till num1 and and at num1 result is assigned as 1 and comes back to initial procedural block, so the final result will be 1 .
+But in the case of the static task, when the task is called initially, memory is allocated at loc1 for num5 which internally has num5>2 then calls again for the same task for factorial of num4, which again makes use of loc1 again instead of new memory so 5 is overwritten with 4 which goes on till num1 and at num1 result is assigned as 1 and comes back to initial procedural block, so the final result will be 1.
 
-so whenever need a new memory for performing the task , then need to include the keyword automatic (like when the same task is called inside the task)
+so whenever need a new memory for performing the task, then need to include the keyword automatic (like when the same task is called inside the task)
 
 ***
 
-## calling a func from task  
+## calling a func from the task  
 
+**Example:**  
 
+       initial
+       begin
+        $display("\t ----output for func from task----");
+        $display("\t@ %0t ns, In the initial block",$time);
+        $display("\tcalling task");
+        task_sum;
+        $display("\treturned to initial from function");
+       end  
+ 
+      task task_sum;
+        #1 $display( "\t@ %0t ns , I'm in task",$time);
+        $display("\tcalling func inside a task");
+        #1 void'(function_sum);
+        $display("\treturned to task from function");
+      endtask
+ 
+      function function_sum;
+        $display( "\t@ %0t ns I'm in function",$time);
+      endfunction
+
+Calling a task from the function is illegal but calling a func from the task is normal as functions do not have any time-consuming statements.
+
+**Flowchart:**  
+
+![func from task - Copy](https://user-images.githubusercontent.com/110412468/188775103-82fca1a1-3eda-4adb-8467-054a867d16d9.png)  
+
+**output:**  
+
+![func from task1](https://user-images.githubusercontent.com/110412468/188775342-b6bef181-ed9a-4ac1-b851-ce4dd825170a.png)  
+
+Here, In the above example simulator is in the initial module and performs displays @0 ns I'm in Initial, then after 1 ns task is called and in task, the display is performed that @1 ns I'm in task and also calling a func inside task, and calls the function, in function, there is only one display which prints I'm in function and can include other statements which can complete in 0 simulation time and returns back to task and then after endtask returns to initial block.
+
+***
+
+## Global task  
+
+A Task is said to be global if it is declared out of module & class, the default global task is static in nature.This global task can be called from any module, go through the following example for better understanding.
+
+**Example:**  
+
+      task mul(input int var1,var2,output int res);
+         #1 res=var1*var2;
+      endtask
+  
+     module task1();
+  
+     int multiplicand=5,multiplicator=6,result;
+      initial
+       begin
+         $display("\t ----output of global task----");
+       mul(multiplicand,multiplicator,result);
+       $display("\t @ %0t ns , %0d X %0d = %0d",$time,multiplicand,multiplicator,result);
+       end
+     endmodule
+ 
+     module task2();
+      int r;
+     initial
+       begin
+       #2 mul(7,8,r);
+       $display("\t @ %0t ns , 7 X 8 = %0d",$time,r);
+       end
+     endmodule
+
+**output:**  
+
+![global task1](https://user-images.githubusercontent.com/110412468/188776653-c002240a-f20a-4320-b08d-99eddf3b1ea5.png)  
+
+Here, we have used two modules named task1 and task2 and a task that performs multiplication. Both modules run parallel,@ 0 ns from task1 mul task is called and the task is performed on initial multiplicator and multiplicand i.e., 5&6 and gives output 5X6 = 30. Then @ 2 ns from task2 mul is again called with 7&8 which gives output 7X8=56.  
+
+so tasks that have the same set of instructions or code in multiple modules then this global task is suitable.
+
+***
+
+## Disable task  
+
+Tasks can be disabled by using a keyword disable with the task name, which stops that particular task when the disable is called.  
+
+**Example:**  
+
+      module disable_task();
+  
+     initial
+     begin
+       $display("\t ----output of disable task----");
+       fork
+       display_task();
+       #20 disable display_task.task_A;
+        join
+     end
+  
+      task display_task();
+       begin : task_A
+          $display("\t @ %0t ns , task_A initiated",$time);
+          #30 $display("\t @ %0t ns , task_A finished",$time);
+        end :task_A
+   
+      begin : task_B
+        $display("\t @ %0t ns , task_B initiated",$time);
+        #10 $display("\t @ %0t ns , task_B finished",$time);
+      end :task_B
+  
+      endtask
+      endmodule
+
+**output:**  
+
+![disable task1](https://user-images.githubusercontent.com/110412468/188779571-fb7bd80d-e726-41e4-9cc9-3c36291b4e35.png)  
+
+In the above example,display_task is the task which has two threads named task_A & task_B.@ 0 ns display_task is called so @ 0 ns task_A initiated and after 20 ns task_A thread is terminated using disable so even the delay 30 is mentioned(doesn't print task_A finished due to force disable), simulator comes out of thread task_A and performs the second thread task_B and prints @ 20 ns task_B initiated and after 10 ns i.e., @ 30 ns task_B is finished.
