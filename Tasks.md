@@ -39,7 +39,7 @@ Tasks are almost similar to Functions, but tasks can calculate multiple variable
 
 ![simple task1](https://user-images.githubusercontent.com/110412468/188679971-23979b76-d9e2-4b50-80be-d274698b5407.png)  
 
-In the above example, a task named mul is called from initial module which is passing arguments multiplicand, multiplier as inputs, and result as output which is having a delay of 2 ns. In task, there will be no return but the result can be passed by mentioning as output as above.(for more about disable [click here]()) 
+In the above example, a task named mul is called from initial module which is passing arguments multiplicand, multiplier as inputs, and result as output which is having a delay of 2 ns. In task, there will be no return but the result can be passed by mentioning as output as above.(for more about disable [click here](https://github.com/HemanthVeeramalla/control_flow/wiki/Tasks#disable-task)) 
 
 ***
 
