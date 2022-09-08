@@ -142,39 +142,47 @@ In the above example, we are calling the function using positional arguments i.e
 
 **Example: **  
 
-          task sum(int a, int b);  
-          #2;  
-          $display("\t @ %0t ns the sum in static is %0d",$time, a+b);  
-          endtask   
-          task automatic sum_auto(int a, int b);  
-          #2;  
-          $display("\t @ %0t ns the sum in automatic is %0d",$time, a+b);  
-          endtask  
-
-          initial  
-          begin  
-          $display("\t ----sum using static & automatic function----");  
-          fork  
-          begin  
-          sum(2,3);  
-          sum_auto(2,3);  
-          end  
-          begin  
-          #1;  
-          sum(3,4);  
-          sum_auto(3,4); 
-          end  
-          join  
-          end  
+          module func_automatic();
+              int result1,result2;
+              function int factorial_static(int var1);
+              if(var1>=2)
+                result1=factorial_static(var1-1)*var1;
+              else
+                begin
+                  result1=1;
+                end
+                return result1;
+              endfunction
+  
+              function automatic int factorial_automatic(int var1);
+                if(var1>=2)
+                  result2=factorial_automatic(var1-1)*var1;
+                else
+                begin
+                  result2=1;
+                end
+                return result2;
+              endfunction
+            initial
+            begin
+              fork
+                result1=factorial_static(5);
+                result2=factorial_automatic(5);
+              join
+              $display("factorial_static:%0d",result1);
+              $display("factorial_automatic:%0d",result2);
+            end
+          endmodule: func_automatic  
 
 Here we are using the function with an automatic keyword which means whenever the function is called the new memory is created whereas in static the same memory is used whenever the function is called.   
 
 **output:**  
-
-![func automatic1](https://user-images.githubusercontent.com/110412468/188612191-0375c8f2-8c42-46f6-a151-e1ffe005203f.png)  
   
-In the above example, we created two functions one is static & other is automatic and calling the sum function twice in the fork so runs parallel and runs concurrently so in the static function the previous memory is overwritten with the old values so that's why lost the data of sum which is 5 but in automatic, it was showing as expected, so whenever automatic is used new memory is allocated for every call.  
+![func fact static automatic](https://user-images.githubusercontent.com/110412468/189047517-291148e2-d4df-4a37-8af4-4e3585c085dd.png)
 
+Here, took an example of finding a factorial using functions, in the example we gave the number 5 to find factorial of 5. when simulation goes with automatic then for the no. 5 function is called, at loc1 in which there is a condition if num=5>2 so it again calls the same function for finding factorial of num4, here for a new call of the function will create a new memory at loc2 and performs the function code i.e., num=4>2 and for no.3 at loc3, and at loc4 for no.2 and at loc5 num=1 condition becomes false, so result assigns as 1 and then comes back to loc4, multiplies with no.2(i.e.,1 * 2), and then at loc3 result with no.3(1 * 2 * 3) and so on till loc1(1 * 2 * 3 * 4 * 5) which gives factorial of 5 = 120;  
+
+But in the case of the static function, when the function is called initially, memory is allocated at loc1 for num5 which internally has num5>2 then calls again for the same function for factorial of num4, which again makes use of loc1 again instead of new memory so 5 is overwritten with 4 which goes on till num1 and at num1 result is assigned as 1 and var1 as 1 and comes back to previous function with return val which multiplies with var1 which is 1(1 * 1)and goes till number5 call (1 * 1* 1 * 1 *1)comes back to initial procedural block, so the final result will be 1.  
 
 ## calling a function with variables with reference of variables  
 
