@@ -8,11 +8,12 @@ This constraint property is used inside the constraint block for specifying the 
 Let's take an example for a better understanding of the solve-before constraint  
 
 **Example:**  
+
             class without_solve_before;  
             rand bit value1;  
             rand bit [3:0] value2;  
             constraint val {value1==1 -> value2==1;}  
-          endclass  
+            endclass  
 
           class with_solve_before;  
             rand bit value1;  
@@ -68,16 +69,18 @@ so in the first 32 iterations, there was only 1 iteration that got value1 of 1 i
 
 ![solve before error](https://user-images.githubusercontent.com/110412468/191252305-30ff6cf8-24b6-47d9-9eb9-2cc171c4cb07.PNG)
 
+***
+
 ## 10. Static Constraint  
 
 static constraints are shared across all the objects of that class.  
 A static constraint mode can be enabled or disabled by any object handle of that class which reflects in all the classes.  
 
 **syntax:**  
- static constraint  cons_name {constraint1; 
+ `static constraint  cons_name {constraint1; 
                                constraint2; 
                                ........ 
-                               constraintN;}  
+                               constraintN;} `   
 **Example:**  
 
            class class1;
@@ -123,5 +126,140 @@ From the above gif, can say that if the non-static constraint is turned off/on b
       
 Class 1 has two objects 1&2 and class2 has objects 3&4.In class1 used non-static constraint, turned off in object 1 but still, the constraint is on in object 2, but used static constraint in class2, and turned off in object 3 then the constraint has been turned off in object 4 as well.
 
+***
+
+## 11.Randomization Methods
+
+In general, there will be three randomize methods:
+
+* randomize();
+* pre_randomize();
+* post_randomize();  
+
+![randomizations diag](https://user-images.githubusercontent.com/110412468/191332951-a4a2b1cb-a8f3-420d-8e75-a2349c0b641d.png)  
+
+when a randomize function is called generates random values for variables that were declared as rand/randc by considering the constraints. It is a virtual function that is not overridable and on successful completion of randomization returns 1 else 0.
+
+Actually, before performing the actual randomization, the simulator first enters into pre_randomize before randomizing, and then on successful randomization simulator enters into post_randomize function which is also overridable. If the randomization fails due to any issues like constraint conflicts then the simulator doesn't enter into post_randomize and returns 0.  
+
+### randomize:
+
+randomize is a virtual function of int type returns 1 on successful completion else 0
+
+**Example:**  
+
+             class generator;
+                rand bit [2:0] value;
+                constraint cons {value==5;}
+             endclass
+
+             initial
+             begin
+                $display("\tCalling Randomize....");
+                check=gen.randomize();
+                $write("\tvalue: %0d ",gen.value);
+                if(check)
+                   $display("\tRandomization successful");
+                else
+                   $display("\tRandomization failed");
+                $display("\tCalling Randomize....");
+                check=gen.randomize()with{value==2;};
+                $write("\tvalue: %0d ",gen.value);
+                if(check)
+                  $display("\tRandomization successful");
+                else
+                  $display("\tRandomization failed");
+                end  
+
+**output:**  
+
+In the above example calling randomize function and storing the value returned by the function in the check variable, if randomization was done taking constraint that value must be 5 and returned 1 based on the check used to print the randomization status message.  
+In the first randomization, there is no conflict so randomization completes successfully and returns 1 so if condition satisfies so prints as randomization successful, In the next call conflict between constraints so randomization doesn't complete so returns 0 so prints as randomization failed.   
+
+### pre_randomize:
+
+This is a void function type that can be overridable called before the actual randomization performs.
+
+**syntax:** `function void pre_randomize();`
+
+**Example:**  
+
+          class generator;
+               rand bit [2:0] value;
+               constraint exp { value>5;}
+  
+               function void pre_randomize();
+                  if(i%2==0)
+                  begin
+                     rand_mode(0);
+                     $display("\tstopping randomization");
+                  end
+                  else
+                     rand_mode(1);
+                   i++;
+               endfunction
+         endclass
+
+          module pre_randomization();
+ 
+               generator gen = new();
+ 
+              initial
+              begin
+ 
+                for(int i=1;i<=4;i++)
+               begin
+                 $display("\t[%0t]Calling Randomize....",$time);
+                 void'(gen.randomize());
+                 #1  $display("\t[%0t] @ iteration: %0d -----> value: %0d ",$time,i,gen.value);
+               end
+             end
+           endmodule
+
+**output:**  
 
 
+In the example, calling pre_randomize function and inside that, if condition satisfies then randomization is stopping in pre_randomize so simulator exits the randomize function without performing the randomization which means rand variables will have previous values. In iteration 1,3 randomization is stopped, so it has previous values but in iterations 2,4 randomization is done.  
+
+### post_randomize:
+
+This is also a void function type that can be overridable runs after the randomization performed.
+
+**syntax:** `function void post_randomize();`
+
+**Example:**  
+
+          function void pre_randomize();
+               $display("\tI'm in pre_randomize function");
+               check=0;
+             endfunction
+             function void post_randomize();
+               $display("\tI'm in post_randomize function");
+               check=1;
+             endfunction  
+
+             initial
+                 begin
+              
+                     $display("\t[%0t]Calling Randomize....",$time);
+                     check=gen.randomize();
+                     #1  $display("\t[%0t] @ iteration: 1 -----> value: %0d ",$time,gen.value);
+                     if(check==1)
+                       $display("%c[1;32m\tRandomization is performed%c[0m",27,27);
+                     else
+                       $display("%c[1;31m\tRandomization is not performed%c[0m",27,27);
+                     $display("\t[%0t]Calling Randomize....",$time);
+                     check=gen.randomize()with{value<5;};
+                      #1  $display("\t[%0t] @ iteration: 2  -----> value: %0d ",$time,gen.value);
+                     if(check==1)
+                       $display("%c[1;32m\tRandomization is performed%c[0m",27,27);
+                     else
+                       $display("%c[1;31m\tRandomization is not performed%c[0m",27,27);
+ 
+                 end
+
+**output:**  
+
+In first iteration of the example calling randomize function there was no conflict so enters into both pre as well as post after randomizing so printed as randomization is successful but in second iteration there was a conflict so randomization doesn't completes and comes back and printing as randomization is failed. 
+
+ 
