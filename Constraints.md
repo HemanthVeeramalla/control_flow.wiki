@@ -8,7 +8,7 @@ This constraint property is used inside the constraint block for specifying the 
 Let's take an example for a better understanding of the solve-before constraint  
 
 **Example:**  
-          class without_solve_before;  
+            class without_solve_before;  
             rand bit value1;  
             rand bit [3:0] value2;  
             constraint val {value1==1 -> value2==1;}  
@@ -61,7 +61,58 @@ with: here the constraint solver first randomizes value1 and depending upon the 
 
 so in the first 32 iterations, there was only 1 iteration that got value1 of 1 i.e., **0.03%**, but using solve before value1 got 1 for every alternative iteration means **50%**.
 
+**limitations:**
 
+* can't use randc variables, as they were always allowed to solve first, if used then without solve-before is not considered.
+* shouldn't have circular dependency i.e., solve value1 before value2 and solve value2 before value1, if so through error as shown below.
+
+![solve before error](https://user-images.githubusercontent.com/110412468/191252305-30ff6cf8-24b6-47d9-9eb9-2cc171c4cb07.PNG)
+
+## 10. Static Constraint  
+
+static constraints are shared across all the objects of that class.  
+A static constraint mode can be enabled or disabled by any object handle of that class which reflects in all the classes.  
+
+**syntax:**  
+ static constraint  cons_name {constraint1; 
+                               constraint2; 
+                               ........ 
+                               constraintN;}
+**Example:**  
+
+           class class1;
+              rand bit [2:0] value;
+              constraint cons {value==1;}
+           endclass
+
+           class class2;
+              rand bit [2:0] value; 
+              static constraint cons {value==1;}
+           endclass
+           
+           initial
+           begin
+               object_1.cons.constraint_mode(0);
+                for(int i=1;i<=3;i++)
+                begin
+                  void'(object_1.randomize());
+                  void'(object_2.randomize());
+                   #1 $display("\t[%0t] @ iteration: %0d -----> value in object_1: %0d  value in object_2: %0d",$time,i,object_1.value,object_2.value);
+                end
+           
+               object_3.cons.constraint_mode(0);
+                for(int i=1;i<=3;i++)
+                begin
+                  void'(object_3.randomize());
+                  void'(object_4.randomize());
+                   #1 $display("\t[%0t] @ iteration: %0d -----> value in object_3: %0d  value in object_4: %0d",$time,i,object_3.value,object_4.value);
+                end
+           end
+
+In the above example, there were two classes named class1 & class2 with objects 1&2 for class1 and objects 3&4 for class2.  
+here the constraint for both classes is same i.e.,  
+
+      
 
 
 
