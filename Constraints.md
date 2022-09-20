@@ -77,7 +77,7 @@ A static constraint mode can be enabled or disabled by any object handle of that
  static constraint  cons_name {constraint1; 
                                constraint2; 
                                ........ 
-                               constraintN;}
+                               constraintN;}  
 **Example:**  
 
            class class1;
@@ -109,10 +109,19 @@ A static constraint mode can be enabled or disabled by any object handle of that
                 end
            end
 
-In the above example, there were two classes named class1 & class2 with objects 1&2 for class1 and objects 3&4 for class2.  
-here the constraint for both classes is same i.e.,  
+In the above example, there were two classes named class1 & class2 with objects 1&2 for class1 and objects 3&4 for class2. Here the constraint for both classes is the same so the value should be always 1 if the constraint is on.  
+If the constraint is off then the value will have other than 1.  
+
+![static gif](https://user-images.githubusercontent.com/110412468/191321463-be83ae86-2f4b-49f5-9042-3c051330d1ed.gif)  
+
+From the above gif, can say that if the non-static constraint is turned off/on by using a single object handle then the constraint is applicable to that particular object whereas in static constraint, if the constraint is turned off/on then it is applicable for every object of that class.
+
+**output:**  
+
+![static constraint output 1 ](https://user-images.githubusercontent.com/110412468/191329681-9cc4e830-adc6-408a-abdd-fcc75e2248af.PNG)
 
       
+Class 1 has two objects 1&2 and class2 has objects 3&4.In class1 used non-static constraint, turned off in object 1 but still, the constraint is on in object 2, but used static constraint in class2, and turned off in object 3 then the constraint has been turned off in object 4 as well.
 
 
 
