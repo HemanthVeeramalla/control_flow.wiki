@@ -263,3 +263,7 @@ This is also a void function type that can be overridable runs after the randomi
 In first iteration of the example calling randomize function there was no conflict so enters into both pre as well as post after randomizing so printed as randomization is successful but in second iteration there was a conflict so randomization doesn't completes and comes back and printing as randomization is failed. 
 
  
+***
+
+## 12.Inline Constraint 
+
