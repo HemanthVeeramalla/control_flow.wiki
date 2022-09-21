@@ -64,6 +64,9 @@ with: here the constraint solver first randomizes value1 and depending upon the 
 
 so in the first 32 iterations, there was only 1 iteration that got value1 of 1 i.e., **0.03%**, but using solve before value1 got 1 for every alternative iteration means **50%**.
 
+**Github code link:**  
+**Github output link:**  
+
 * **limitations:**
 
 1.  can't use randc variables, as they were always allowed to solve first, if used then without solve-before is not considered.
@@ -131,6 +134,9 @@ From the above gif, can say that if the non-static constraint is turned off/on b
       
 Class 1 has two objects 1&2 and class2 has objects 3&4.In class1 used non-static constraint, turned off in object 1 but still, the constraint is on in object 2, but used static constraint in class2, and turned off in object 3 then the constraint has been turned off in object 4 as well.
 
+**Github code link:**  
+**Github output link:**  
+
 ***
 
 ##  Randomization Methods  
@@ -147,7 +153,7 @@ In general, there will be three randomize methods:
 
 when a randomize function is called generates random values for variables that were declared as rand/randc by considering the constraints. It is a virtual function that is not overridable and on successful completion of randomization returns 1 else 0.
 
-Actually, before performing the actual randomization, the simulator first enters into pre_randomize before randomizing, and then on successful randomization simulator enters into post_randomize function which is also overridable. If the randomization fails due to any issues like constraint conflicts then the simulator doesn't enter into post_randomize and returns 0.  
+Actually, before performing the actual randomization, the simulator first enters into pre_randomize before randomizing, and then on successful randomization simulator enters into the post_randomize function which is also overridable. If the randomization fails due to any issues like constraint conflicts then the simulator doesn't enter into post_randomize and returns 0.  
 
 ### randomize:
 
@@ -184,6 +190,9 @@ randomize is a virtual function of int type returns 1 on successful completion e
 
 In the above example calling randomize function and storing the value returned by the function in the check variable, if randomization was done taking constraint that value must be 5 and returned 1 based on the check used to print the randomization status message.  
 In the first randomization, there is no conflict so randomization completes successfully and returns 1 so if condition satisfies so prints as randomization successful, In the next call conflict between constraints so randomization doesn't complete so returns 0 so prints as randomization failed.   
+
+**Github code link:**  
+**Github output link:**  
 
 ### pre_randomize:
 
@@ -231,11 +240,14 @@ This is a void function type that can be overridable called before the actual ra
 
         Fig.  
 
-In the example, calling pre_randomize function and inside that, if condition satisfies then randomization is stopping in pre_randomize so simulator exits the randomize function without performing the randomization which means rand variables will have previous values. In iteration 1,3 randomization is stopped, so it has previous values but in iterations 2,4 randomization is done.  
+In the example, calling pre_randomize function and inside that, if condition satisfies then randomization is stopping in pre_randomize so simulator exits the randomize function without performing the randomization which means rand variables will have previous values. In iterations 1,3 randomization is stopped, so it has previous values but in iterations 2,4 randomization is done.  
+
+**Github code link:**  
+**Github output link:**  
 
 ### post_randomize:
 
-This is also a void function type that can be overridable runs after the randomization performed.
+This is also a void function type that can be overridable runs after the randomization is performed.
 
 * **syntax:** `function void post_randomize();`
 
@@ -276,7 +288,10 @@ This is also a void function type that can be overridable runs after the randomi
 
         Fig.  
 
-In first iteration of the example calling randomize function there was no conflict so enters into both pre as well as post after randomizing so printed as randomization is successful but in second iteration there was a conflict so randomization doesn't completes and comes back and printing as randomization is failed. 
+In the first iteration of the example calling randomize function, there was no conflict so entering into both pre as well as post after randomizing so printed as randomization is successful but in the second iteration there was a conflict so randomization doesn't completes and comes back and printing as randomization is failed. 
+
+**Github code link:**  
+**Github output link:**  
 
  
 ***
@@ -318,7 +333,7 @@ For example, if variable >5 is declared in class and if added one more inline co
           endmodule
 
 
-In the above example, there was no constraints in class so value can be anywhere between 0 to 7 as it is 3 bit,but calling the randomize function along with inline constraint that value should be 3 .
+In the above example, there were no constraints in class so the value can be anywhere between 0 to 7 as it is 3-bit, but calling the randomize function along with inline constraint that value should be 3.
 
 * **output:**  
 
@@ -328,6 +343,9 @@ In the above example, there was no constraints in class so value can be anywhere
 
 As per the inline constraint, the value must be 3 so in both iterations the value is same.
 
+
+**Github code link:**  
+**Github output link:**  
 
 ### inline constraint along with class constraint  
 
@@ -353,10 +371,13 @@ In the above example, the class has one constraint that the value should be grea
 
 * **output:**  
 
-     **need to add**  
+     **Need to add**  
          Fig.  
 
 The initial constraint in class is value >2 so its first iteration value is in the range of 2 to 7, but in the second  iteration giving value must be 7 from inline so the value is 7  
+
+**Github code link:**  
+**Github output link:**  
 
 
 ### inline conflict with class constraint 
@@ -383,18 +404,21 @@ The initial constraint in class is value >2 so its first iteration value is in t
               end
             end
           endmodule  
-In the above example,class has a constraint that value must be 5 and from inline constraint there was one more constraint mentioned that value should be 3.
+In the above example, the class has a constraint that the value must be 5 and from the inline constraint, there was one more constraint mentioned that value should be 3.
 * **output:**  
 
 ![conflict with inline](https://user-images.githubusercontent.com/110412468/191441019-b10913ac-5cf4-46fe-837d-754e52241359.png)  
 
            Fig.  
 
-Here the constraint solver takes both the constraints into considerations which means there was a conflict between these constraints, in these times randomization will not happen and returns the value 0.so based on check display message is printed.
+Here the constraint solver takes both the constraints into consideration which means there was a conflict between these constraints, in these times randomization will not happen and returns the value 0. so based on the check display message is printed.
+
+**Github code link:**  
+**Github output link:**  
 
 **note:**  
-* Not throwing any error from questasim 10.6 version simulator
-* In mentor graphics of 2021 version its throwing an error that constraint conflict arised as shown below
+* Not throwing any error from Questa sim 10.6 version simulator
+* In mentor graphics of 2021 version it's throwing an error that constraint conflict arose as shown below
 
 ![constraint_conflict_error_output](https://user-images.githubusercontent.com/110412468/191441854-7f18230c-ee58-4863-9ec5-9d7308701adb.png)  
 
