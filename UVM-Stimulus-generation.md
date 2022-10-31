@@ -5,11 +5,24 @@ A sequence/stimulus is an object where transactions are going to be generated. S
 _A sequence generates a series of sequence_items and sends it to the driver via the sequencer._    
 ## Advantage of using sequences  
 We can develop multiple test cases without having knowledge of the design's protocol. We need to think about various test scenarios based on which we can define sequences that can be used to generate the stimulus based on the constraints that we are writing.  
+
+|S.No.|Topic|
+|-----|-----|
+|1.|[Sequence Generation]()|
+|2.|[`uvm_do sequence macros ]()|
+|3.|[Sequence Start() ]()|
+|4.|[Macros for pre-existing items]()|
+|5.|[UVM Virtual Sequence ]()|
+|6.|[UVM Sequence Library ]()|
+|7.|[UVM Sequence Arbitration ]()|
+
+
+
   
 ## 1. Sequence Creation  
 The sequence is written by extending from uvm_sequence. uvm_sequence is derived from an uvm_sequence_item. A sequence is parameterized with the type of sequence_item, this defines the type of the item sequence that will send to the driver.  
 
-**Sequence Generation**
+**1. Sequence Generation**
  
 ![uvm_generation_](https://user-images.githubusercontent.com/110443268/198511884-55516b80-cf23-4a61-8e04-86cb1b4b37dd.png)
 
@@ -420,10 +433,320 @@ In the above output, we were using uvm_do macros to generate the sequence. And i
 
 ***
 
-Nayana & Sukeerthana
+## 3. Sequence Start()  
+ 
+By calling the start() method of a sequence and supplying a pointer to the sequencer it will use to transmit sequence items to a driver, a sequence can be started. In the sequence, the body task is run after the start() method assigns the sequencer pointer to the sequencer handle called m_sequencer. The start method returns when the sequence body task is completed. Start() is a blocking function since it waits for the body task to complete and thus requires interaction with a driver.   
+
+The sequence will get executed upon calling the start of the sequence from the test.    
+  
+     sequence_name.start(sequencer_name);   
+
+**Start method definition** 
+
+     virtual task start ( uvm_sequencer_base sequencer,      
+                         uvm_sequence_base parent_sequence = null,    
+                         int this_priority = 1,         
+                         bit call_pre_post = 1);   
+
+| Arguements |Description|   
+|:-----------|:---------|     
+| sequencer | It is necessary to provide the sequencer on which to start a sequence |    
+| parent_sequence | The sequence from which the current one was called is referred to as the parent_sequence. If parent_sequence = null, then this parent is the root parent sequence|       
+|this_priority| By default this_priority takes the priority of its parent sequence |   
+|call_pre_post | By default call_pre_post = 1, then pre_body and post_body will be called. If call_pre_post = 0, then pre_body and post_body will not be called |     
+
+
+During sequence execution following methods are called.   
+
+| Method type |Methods|Description|      
+|:-----------|:---------|:---------|     
+|task | pre_start | It is a user-definable callback that is called before the optional execution of the pre_body task.|
+|task | pre_body |  This is intended to be executed before the body method|  
+|task | pre_do | It is a user-definable callback task that is called on parent sequence (if any) before the item is randomized and after sequence has issued wait_for_grant() call.|
+|function|mid_do| It is a user-definable callback function that is called after the sequence item is randomized, and just before the item is sent to the driver.|
+|task|body| It is the content of the body method that determines what the sequence does |  
+|function|post_do|It is a user-definable callback function that is called after completing the item using either put or item_done methods.|
+|task|post_body| This is intended to be executed after the body method |
+|task|post_start| It is a user-definable callback that is called after the optional execution of the post_body task.|
+
+**Note**  
+   1. mid_do and post_do are always function.       
+   2. pre_start and post_start are always called.   
+
+**Example**   
+
+        class sequence1 extends uvm_sequence#(transaction);   
+          `uvm_object_utils(sequence1)   
+
+          function new(input string name="sequence1");
+           super.new(name);
+          endfunction
+ 
+          virtual task pre_start();
+           `uvm_info("SEQ1","Pre-Start",UVM_MEDIUM)
+          endtask
+       
+          virtual task pre_body();
+           `uvm_info("SEQ1","Pre-Body",UVM_MEDIUM)
+          endtask
+ 
+          virtual task pre_do(bit is_item);
+           `uvm_info("SEQ1","Pre-Do",UVM_MEDIUM)
+          endtask
+ 
+          virtual function void mid_do(uvm_sequence_item this_item);
+           `uvm_info("SEQ1","Mid-Do",UVM_MEDIUM)
+          endfunction
+ 
+          virtual task body();
+           `uvm_info("SEQ1","Body",UVM_MEDIUM)
+            repeat(2) begin
+            req=transaction::type_id::create("req");  
+            start_item(req);
+            assert(req.randomize());
+            finish_item(req);
+            end
+          endtask
+ 
+          virtual function void post_do(uvm_sequence_item this_item);
+           `uvm_info("SEQ1","Post-Do",UVM_MEDIUM)
+          endfunction
+ 
+          virtual task post_body();
+           `uvm_info("SEQ1","Post-Body",UVM_MEDIUM)
+          endtask
+ 
+          virtual task post_start();
+           `uvm_info("SEQ1","Post-Start",UVM_MEDIUM)
+          endtask
+
+        endclass                                                                  
+
+        class test extends uvm_test;
+         `uvm_component_utils(test)
+
+          sequence1 s;
+          environment env;
+          function new(string name="test",uvm_component parent=null);
+           super.new(name,parent);
+          endfunction
+
+          virtual function void build_phase(uvm_phase phase);
+           super.build_phase(phase);
+           env = environment::type_id::create("env",this);
+           s=sequence1::type_id::create("s");
+          endfunction
+
+          virtual task run_phase(uvm_phase phase);
+           s.start(env.a.seqr,null,0,1); // call_pre_post = 1
+          endtask      
+
+          Example.3 - Example for start function  
+
+In the above example, we extended sequence1 from the uvm_sequence and for that, we created a factory in the method by using the create method. Also we have initialized the Factory registration Macro after that we declared the constructor method.A test class is extended using  uvm_test class and inside that test class we declared the handle for sequence class as s and during its run phase we defined start method using sequence_handle.start().  
+
+When start method is called, in the background pre_start, post_start, pre_body, post body, pre_do, mid_do, post_do are created and it is executed internally. In case if we declare any statements inside this functions even it is executed along with the task body.     
+
+**Output**  
+
+ If call_pre_post = 1, pre_body and post_body will be executed.   
+![call_pre_post = 1](https://user-images.githubusercontent.com/113421183/198844958-c1d1e7f5-bf07-48f0-bb52-ebd5cbf4905e.png)  
+
+*  During the run_phase of test class we declared start method and inside that we declared call_pre_post argument value as 1. This makes the start method to create pre_body and post_body along with all do sub_macros.
+
+ If call_pre_post = 0, pre_body and post_body will not be executed.   
+![call_pre_post = 0](https://user-images.githubusercontent.com/113421183/198844979-b15a45dd-e04e-4e4f-8841-f5c70fb6ff1e.png)  
+
+* During the run_phase of test class we declared start method and inside that we declared call_pre_post argument value as 0. This makes the start method to create only do sub_macros leaving the pre and post body.  
+
+
+### Nested Sequence 
+* **Using start()**  
+
+
+              class sequence1 extends uvm_sequence #(transaction);
+             `uvm_object_utils(sequence1)
+
+              function new(input string name="sequence1");
+              super.new(name);
+              endfunction
+              virtual task pre_body();
+             `uvm_info("SEQ1","Pre-Body",UVM_NONE)
+              endtask
+
+              virtual task body();
+             `uvm_info("SEQ1","Body",UVM_NONE)
+              endtask
+
+              virtual task post_body();
+              `uvm_info("SEQ1","Post_Body",UVM_LOW) 
+              endtask
+              endclass
+
+              class sequence2 extends uvm_sequence #(transaction);
+              `uvm_object_utils(sequence2)
+              sequence1 seq;
+              function new(input string name="sequence2");
+              super.new(name);
+              endfunction
+              virtual task pre_body();
+              `uvm_info("SEQ2","Pre-Body",UVM_NONE)
+              endtask
+
+              virtual task body();
+              `uvm_info("SEQ2","Body",UVM_NONE)
+              seq=sequence1::type_id::create("seq");
+              seq.start(null);
+
+              endtask
+
+              virtual task post_body();
+              `uvm_info("SEQ2","Post_Body",UVM_LOW)
+              endtask
+              endcalss
+
+          Example.4 - Example for Nested sequence by using start method   
+
+The above example is same as that of example2 slight change is that,  we are extending sequence1, sequence2 from uvm_sequence. Inside sequence2 we are calling sequence1 using start() method.  When start method is called, in the background pre_body, body, post_body are created and it is executed internally.  
+
+
+**Output Snap:**
+
+![Screenshot (422)](https://user-images.githubusercontent.com/113416951/198956589-5f05f18c-6fe2-40d5-aea8-2d1176edf7c6.png)
+
+
+
+When we are calling sequence1 inside sequence2.  Execution flow is in a way that first the pre_body and body statements of sequence2 are executed and then, pre_body,body, post_body statements are getting executed. Lastly, the post_body statement of sequence2 is getting executed.
+
+
+**Flowchart:-**
+
+![Untitled Diagram-Page-17 drawio](https://user-images.githubusercontent.com/113416951/198958804-8e940eec-34b2-462c-a817-2c5411b5269a.png)
+
+
+
+**Note:-**No statements are getting skipped using start() method.
+
+
+* **Using do_macros**
+
+The Concept of UVM Sequnce-do_macros() is same as that of UVM Sequence-start(). But the only difference is here instead of start we use do_macros().
+
+Let us see the sequence diagram
+
+![flow chart me iodraw drawio (1)](https://user-images.githubusercontent.com/113416951/198959767-b850d407-33b9-4dd5-99b0-614dc82d0b45.png)
+
+
+Here in the above flow-chart as we can observe that, since we are calling sequence2 it is undergoing only through it's pre-body(), body(), post-body.
+But not sequence1.
+
+**Example**  
+
+       class sequence1 extends uvm_sequence #(transaction);
+         `uvm_object_utils(sequence1)
+
+     function new(input string name="sequence1");
+       super.new(name);
+     endfunction
+     virtual task pre_body();
+     `uvm_info("SEQ1","Pre-Body",UVM_NONE)
+     endtask
+
+     virtual task body();
+     `uvm_info("SEQ1","Body",UVM_NONE)
+     `uvm_do(req)
+     req=transaction::type_id::create("req");
+     start_item(req);
+     assert(req.randomize());
+     finish_item(req);
+     endtask
+
+     virtual task post_body();
+     `uvm_info("SEQ1","Post_Body",UVM_LOW)
+     endtask
+       endclass
+
+
+
+      class sequence2 extends uvm_sequence #(transaction);
+     `uvm_object_utils(sequence2)
+      sequence1 seq;
+      function new(input string name="sequence2");
+      super.new(name);
+      endfunction
+      virtual task pre_body();
+     `uvm_info("SEQ2","Pre-Body",UVM_NONE)
+      endtask
+
+      virtual task body();
+     `uvm_info("SEQ2","Body",UVM_NONE)
+     `uvm_do(seq)
+      endtask
+
+     virtual task post_body();
+    `uvm_info("SEQ2","Post_Body",UVM_LOW)
+     endtask
+
+     endclass
+
+
+     class test extends uvm_test;
+     `uvm_component_utils(test)
+     sequence1 s1;
+     sequence2 s2;
+     environment env;
+
+     function new(string name="test",uvm_component parent=null);
+     super.new(name,parent);
+     endfunction
+
+
+     virtual function void build_phase(uvm_phase phase);
+     super.build_phase(phase);
+     env=environment::type_id::create("env",this);
+     s1=sequence1::type_id::create("s1");
+     s2=sequence2::type_id::create("s2");
+     endfunction
+
+    virtual task run_phase(uvm_phase phase);
+    phase.raise_objection(this);
+    s2.start(env.a.seqr);
+    phase.drop_objection(this);
+    endtask
+    endclass
+
+    module tb;
+    initial
+    begin
+    run_test("test"); 
+    end
+    endmodule
+
+          Example.5 - Example for Nested sequence by using `uvm_do method 
+
+ In the above code the classes sequence1, sequence2 are extended from uvm_sequence, with pre_body(), body(), post_body statements. Generally Pre_body statements are executed before the task_body and the post_body statements are executed after the task_body.
+
+In our example we used do_macros that is uvm_do(req) and uvm_do(seq) to execute the statements of a particular phase and we also extended test class from uvm_test, then we declared the constructor method during its build_phase.
+
+we have used phase.raise_objection and phase.drop_objection to clear the conflicts between the sequencer and the driver which means during the execution of statements of the sequencer and the driver, driver statements are executed prior to sequencer which is a improper execution. Always driver statements should be executed after the execution of sequencer statements. So this type of execution can be achieved by using ithis objection library.
+
+Now we will check what happens when to call only sequence2 in test.
+
+**Output Snap:- **  
+
+![Screenshot (421)](https://user-images.githubusercontent.com/113416951/198959548-eb9863f2-4956-46bf-a789-2a1278c53eab.png)
+
+
+
+As we are calling only sequence2 it's going through all the post_body(), body(), pre_body() statements of sequence2. Escaping sequence1 we are getting only the body statements in sequence2. So we can say that whatever the extended sequence we are declaring in run task only those are executed, skipping other sequences.
+
+**Note:-**
+Here we can observe that by using do_macros the post_body, pre_body statements are getting skipped.
+
+
 
 ***
-# Macros for pre-existing items  
+## 4. Macros for pre-existing items  
 
 These macros are used to start sequences and sequence items that do not need to be created.   
 If we already have a data object that we simply want to send to the sequencer, we can use `uvm_send. There are different variations to this macro 
@@ -523,14 +846,16 @@ This is the same as `uvm_rand_send_pri except that the given constraint block is
                          endtask
                          endclass
 
-**Explanation:** 
+          Example.6 - Example for pre-existing functions   
+
+**Explanation:**   
 
 Here, we are creating a sequence class "sequence1" by extending the uvm_sequence class which is already present in the object class. Using `uvm_object_utils we are registering our "sequence1" class. Then, create the constructor [function new()]for the class "sequence1".    
 Here, we are declaring a task in which we create the trans1 object and randomize it and after this, we are sending the trans1, So create, randomization, and send all are done for "trans1".    
 Here, we created the trans2 object and we are doing randomization and send of data in one step with the help of uvm_rand_send.     
 For the object trans2, we are using " uvm_rand_send_with" . by using this randomization, sending of data and using inline constraint are done in one step.
 
-**Output Snap:**
+**Output Snap:**  
 
 
 ![tt drawio](https://user-images.githubusercontent.com/110447788/198865943-7be18a14-71fe-40d2-8c35-c452e2e3cb81.png)
@@ -541,7 +866,7 @@ Again for the trans2 object, we are doing randomization,  sending data with the 
 
 
 ***
-## **UVM Virtual Sequence**  
+## 5. UVM Virtual Sequence  
 
 A virtual sequencer is used in the stimulus generation process to allow a single sequence to control activity via several agents.  
 * It is not attached to any driver.  
@@ -579,7 +904,7 @@ Even in the test also we have a new object called virtual sequence, earlier test
   
 We are going to declare the instances of sequence along with instances of physical sequencer handles, so since above show diagram contains two sequencer, even our virtual sequence will also contain handles for those two sequencers along with that the virtual sequence will also contain virtual sequencer.  
 
-* **Examples:**  
+* **Example**  
      
       //Virtual sequencer  
    
@@ -686,6 +1011,8 @@ Let's see how the virtual sequence is started on the virtual sequencer from the 
     endtask  
     endclass  
 
+          Example.7 - Example for Virtual sequence    
+
 In the test class i.e. “test”, both environment & virtual sequence i.e. “environment” & “virtual sequence” are instantiated and created. Finally virtual sequence is started on the virtual sequencer which exists inside the Environment.  
 So that’s how, the virtual sequence can be implemented using in UVM.
   
@@ -699,10 +1026,7 @@ So that’s how, the virtual sequence can be implemented using in UVM.
 
 ***
 
-## SEQUENCE LIBRARY :
-
-
-
+## 5. UVM Sequence Library 
 
 UVM provides a class for randomly creating and running sequences. This class is called `uvm_sequence_library.` The `uvm_sequence_library` class is generally inherited from `uvm_sequence`, from this we can know that sequence library is also similar to a sequence. We can define multiple derived test sequences in a program and this is merged into a single test sequence which increases the random nature of execution. Such merging can be achieved by using `uvm_sequence_library`.    
    
@@ -872,11 +1196,6 @@ This class must be instantiated and also need to create constructor while using 
                                    seq_lib.add_typewide_sequence(s2.get_type());
                                    seq_lib.init_sequence_library();
                             endtask
-
-                    function void start_of_simulation_phase(uvm_phase phase);
-                          super.start_of_simulation_phase(phase);
-                          uvm_config_db#(uvm_sequence_base)::set(this,"env.a.seqr.main_phase","default_sequence",seq_lib);
-                    endfunction
                 endclass
 
               module tb;
@@ -885,6 +1204,7 @@ This class must be instantiated and also need to create constructor while using 
                  end
               endmodule
 
+          Example.8 - Example for Sequence library  
 
 In the above example, we extended sequence1 and sequence 2 from the uvm_sequence and for that we created a factory in the method by using the create method. Also we extend the class name by my_seq_lib by using UVM inbuild library uvm_sequence_library and after that initializing the Factory registration Macro. Then declaring the constructor method. seq_lib,s1 and s2 are the handles of the sequence library and seq classes. By using the following syntax, created the Factory method handle_name= class_name::type_id::create("handle_name");    
 
@@ -902,7 +1222,7 @@ Library behavior is controlled by properties that is `min_random_count` and `max
 
 ***
 
-## UVM Sequence Arbitration 
+## 7. UVM Sequence Arbitration 
 
 When multiple sequences trying to access a same driver at the same time, the sequencer schedules the sequences through a process called arbitration. The sequencer gives access to certain sequence over others based on the modes called arbitration modes.
 
@@ -919,12 +1239,12 @@ There are 6 different arbitration modes. They are:
 
 |      Arbitration Name   |        Algorithm              |
 |       :---:             |       :---:                   |
-| [SEQ_ARB_FIFO](https://github.com/gopalvamsi09/sequence-arbitration/wiki#seq_arb_fifo)            | This is the default sequencer arbitration algorithm. It grants requests in FIFO order. Priorities will not considered.|
-| [SEQ_ARB_RANDOM](https://github.com/gopalvamsi09/sequence-arbitration/wiki#seq_arb_random)          | It grants requests in random. Priorities will not considered.|
-| [SEQ_ARB_WEIGHTED](https://github.com/gopalvamsi09/sequence-arbitration/wiki#seq_arb_weighted)        | It grants requests based on the priority values.|
-| [SEQ_ARB_STRICT_FIFO](https://github.com/gopalvamsi09/sequence-arbitration/wiki#seq_arb_strict_fifo)     | Sequences with high priority value will be granted in FIFO order.|
-| [SEQ_ARB_STRICT_RANDOM](https://github.com/gopalvamsi09/sequence-arbitration/wiki#seq_arb_strict_random)   | Sequences with high priority value will be granted randomly.|
-| [SEQ_ARB_USER](https://github.com/gopalvamsi09/sequence-arbitration/wiki#seq_arb_user)            | Grants are done based on the user defined algorithm.|  
+| [SEQ_ARB_FIFO]()| This is the default sequencer arbitration algorithm. It grants requests in FIFO order. Priorities will not considered.|
+| [SEQ_ARB_RANDOM]()| It grants requests in random. Priorities will not considered.|
+| [SEQ_ARB_WEIGHTED]()| It grants requests based on the priority values.|
+| [SEQ_ARB_STRICT_FIFO]()| Sequences with high priority value will be granted in FIFO order.|
+| [SEQ_ARB_STRICT_RANDOM]()| Sequences with high priority value will be granted randomly.|
+| [SEQ_ARB_USER]()| Grants are done based on the user defined algorithm.|  
 
 **Note:** Different simulators and versions have different arbitration names like as **UVM_SEQ_ARB_FIFO** or **SEQ_ARB_FIFO**.
 
@@ -982,6 +1302,8 @@ Let understand this by an examples with priority and without priority values.
     endclass
 ```  
 
+          Example.9 - Example for Sequence Arbitration FIFO Without Priority  
+
 Here in this example the 4 sequences are created and starts in parallel and not giving any priority, so by default it has the priority value has 100.
 
 **output :**  
@@ -1021,6 +1343,8 @@ Here all the 4 sequences are started in parallel inside a fork join block and th
     ...
     endclass
 ```  
+
+          Example.10 - Example for Sequence Arbitration FIFO Without Priority  
 
 In this example the priorities are given. The sequence s[1] has the highest priority then s[2], s[0] and s[3].
 
@@ -1062,6 +1386,7 @@ The sequences are executed in random manner but not consider the priority values
     ...
     endclass
  ```  
+          Example.11 - Example for Sequence Arbitration Random Without Priority  
 
 **output :**
 
@@ -1098,6 +1423,7 @@ Here the sequences are executed randomly based upon the simulator generated rand
     ...
     endclass
 ```  
+          Example.12 - Example for Sequence Arbitration Random With Priority  
 
 In this example the priorities to the sequences are given.  
 
@@ -1139,6 +1465,7 @@ In this arbitration mode the sequences are executed based on the weight of the s
     ...
     endclass
 ```  
+          Example.13 - Example for Sequence Arbitration Weighted Without Priority   
 
 **output :**  
 
@@ -1173,6 +1500,7 @@ The output above sequencer executes the sequences in the random manner because a
     ...
     endclass
 ```  
+          Example.14 - Example for Sequence Arbitration Weighted With Priority   
 
 Here the priority values acts like as the weighted value.  
 
@@ -1214,6 +1542,8 @@ In this strict FIFO arbitration mode the sequencer executes the sequences based 
     endclass
 ```  
 
+          Example.15 - Example for Sequence Arbitration Strict FIFO Without Priority  
+
 Here priority values are not given so all the sequences has the same priority values so all the sequences are executed by the sequencer in FIFO order like as the arbitration mode "SEQ_ARB_FIFO".  
 
 **output :**  
@@ -1250,6 +1580,8 @@ In this output the sequences are executed in the FIFO order. The first one first
     ...
     endclass  
 ```  
+
+          Example.16 - Example for Sequence Arbitration Strict FIFO With Priority    
 
 **output :**  
 
@@ -1290,6 +1622,7 @@ The SEQ_ARB_STRICT_RANDOM arbitration mode, the sequencer executes the sequences
     ...
     endclass 
 ```  
+          Example.17 - Example for Sequence Arbitration Strict Random Without Priority      
 
 Here in this code the priority values will not given so the sequencer schedules the sequences in random manner like as the SEQ_ARB_RANDOM mode. 
 
@@ -1327,6 +1660,7 @@ The output shows that the sequences are executed and completed in random manner 
     ...
     endclass
 ```  
+          Example.18 - Example for Sequence Arbitration Strict Random With Priority      
 
 **output :**
 
@@ -1392,6 +1726,7 @@ endclass
     ...
  endclass
 ```  
+          Example.19 - Example for Sequence Arbitration Of User-Defined type      
 
 In the above example of user defined user_priority_arbitration() method, Sequence priority order is reversed by overriding the function.
 
