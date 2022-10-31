@@ -1,21 +1,19 @@
 
 
-
-## Creating/using Sequences  
-A sequence is an object where transactions are going to be generated. Sequences are made up of several data items with different scenarios. Sequences can do operations on sequence items and also create sub-sequences.  
+A sequence/stimulus is an object where transactions are going to be generated. Sequences are made up of several data items with different scenarios. Sequences can do operations on sequence items and also create sub-sequences.  
  
 _A sequence generates a series of sequence_items and sends it to the driver via the sequencer._    
 ## Advantage of using sequences  
 We can develop multiple test cases without having knowledge of the design's protocol. We need to think about various test scenarios based on which we can define sequences that can be used to generate the stimulus based on the constraints that we are writing.  
   
-## Sequence Creation  
+## 1. Sequence Creation  
 The sequence is written by extending from uvm_sequence. uvm_sequence is derived from an uvm_sequence_item. A sequence is parameterized with the type of sequence_item, this defines the type of the item sequence that will send to the driver.  
 
 **Sequence Generation**
  
 ![uvm_generation_](https://user-images.githubusercontent.com/110443268/198511884-55516b80-cf23-4a61-8e04-86cb1b4b37dd.png)
 
-                      fig no. -1 : Sequence Generation 
+                      Figure.1 - Sequence Generation 
 
 ## Sequence item flow  
 As we know, the sequencer is the mediator between the sequence and the driver for communication.  
@@ -308,8 +306,15 @@ At last, we are writing the module. Below code snap is for module creation.
         end   
      endmodule   
 
+
+          Example.1 - Sequence Creation Code  
 **Explanation**    
 Now, the final step is to declare the module. run_test is the predefined function.  
+
+**Github code link:**  
+
+**Github log file link:**  
+
   
 **Output Snap**   
 Below output snap shows all the method exution which we declared in the code. Here, in output we can see the random values of the variable a,band y.  
@@ -317,13 +322,13 @@ Below output snap shows all the method exution which we declared in the code. He
 
 <img width="949" alt="seq1" src="https://user-images.githubusercontent.com/110443268/198863273-1cc82ebf-e3b0-4519-9e18-08e0808470a2.png">
 
-                 fig no.-2 : Output  
+                 Figure.2 - Output  for sequence creation and moving it to driver  
 
 
 
 
 ***
-## 'uvm_do sequence macros  
+## 2. `uvm_do sequence macros  
 
 **How to use 'uvm_do sequence macros**   
 we saw that a sequence calls on the tasks using `start_item()` and `finish_item()`. you can avoid putting all these statements in your code by simply calling the UVM Sequence macros that are `uvm_do` or `uvm_do_with`. 
@@ -354,7 +359,7 @@ There are primarily **7** types of UVM macros that can be executed in the defaul
 ![Untitled Diagram drawio (17)](https://user-images.githubusercontent.com/106074838/198822456-f11557ac-b967-4fb6-937b-b82e9e0ba943.png)
 
 
-      Figure. The above figure shows the 'uvm_do sequence macros 
+      Figure.3 - The above figure shows the 'uvm_do sequence macros 
 
 * **Example**  
 
@@ -391,7 +396,7 @@ There are primarily **7** types of UVM macros that can be executed in the defaul
        endclass  
  
 
-           Example.1 - uvm_do macros
+           Example.2 - uvm_do macros
 
 
 In the above example, Here we were trying the uvm_do sequence macros method. In that code, we used only **uvm_do** and  **uvm_do_with** methods. 
