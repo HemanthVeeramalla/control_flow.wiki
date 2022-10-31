@@ -20,9 +20,9 @@ We can develop multiple test cases without having knowledge of the design's prot
 
   
 ## 1. Sequence Creation  
+
 The sequence is written by extending from uvm_sequence. uvm_sequence is derived from an uvm_sequence_item. A sequence is parameterized with the type of sequence_item, this defines the type of the item sequence that will send to the driver.  
 
-**1. Sequence Generation**
  
 ![uvm_generation_](https://user-images.githubusercontent.com/110443268/198511884-55516b80-cf23-4a61-8e04-86cb1b4b37dd.png)
 
