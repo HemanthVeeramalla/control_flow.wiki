@@ -6,9 +6,9 @@ Here data is represented as transactions that will flow in and out of different 
 
 ![gif 2](https://user-images.githubusercontent.com/110412468/200250968-e250d81b-238e-4bda-8f47-9bae54e7f6db.gif)
 
-
-
-
+```
+Gif.1 - Data Transfer between components using ports
+```
 
 ### TLM provides    
 1. unidirectional, bidirectional, or broadcasting manner communication between components.   
@@ -41,6 +41,10 @@ Here data is represented as transactions that will flow in and out of different 
 Using TLM `put` port any component can send data to another component. Implementation of the `put` port must be defined in receiving component.    
 
 ![put drawio](https://user-images.githubusercontent.com/113421183/200116693-5eca5ecc-a52b-497f-a558-03a8016d3535.png)   
+
+```
+Fig.1 - components connection and data flow
+```
 Port will always be the initiator and export will always be the responder      
 There are two scenarios:  
 1. Control flow: This flow initiates transactions.    
@@ -72,6 +76,7 @@ Export cannot be the endpoint of the communication, the last port must be implem
 
 **Example**   
 
+```
        class component1 extends uvm_component;
         `uvm_component_utils(component1)
   
@@ -151,6 +156,14 @@ Export cannot be the endpoint of the communication, the last port must be implem
 
        endmodule
 
+```
+```
+Example.1 - Blocking put code 
+```
+
+**Github Code link **:  
+
+**Github log file link**:  
 
 Here data has some value that is of int type so that will be sent from one component to another component. `uvm_blocking_put_port` must be declared inside the class which is sending data, here it is Component1. `uvm_blocking_put_export` and `uvm_blocking_put_imp` must be declared inside the class which is receiving the data in the example it is Component2. The port has to be instantiated with the `new()` method inside the build_phase of the same component.    
 In the Component1 class, a handle for the `put_port` class must be created, and using that handle data will be sent by calling the `put()` method. In the Component2 class, a handle for the `put_export` and `put_imp` will be created. Since port declaration blocking is in nature, `put` implementation is a task that has to be defined in the receiver class. In the higher level connect all the ports inside connect_phase.
@@ -158,7 +171,10 @@ In the Component1 class, a handle for the `put_port` class must be created, and 
 **Output snap**   
  
 The output for blocking put operation is shown below.    
-![blocking_put](https://user-images.githubusercontent.com/113421183/200134576-d65cc2f0-6ba2-4640-9a31-89299337883c.png)
+![blocking_put](https://user-images.githubusercontent.com/113421183/200134576-d65cc2f0-6ba2-4640-9a31-89299337883c.png)  
+```
+Fig.2 - output for put operation using port and export & Imp 
+```  
 
 Here the data which is sent is 20 from Component1 and Component2 receives the data. Here both export and implementation port has been used. We can do without using export but an implementation port must be used.
 
@@ -166,6 +182,9 @@ Here the data which is sent is 20 from Component1 and Component2 receives the da
 * The below snap shows the output for blocking put without imp port.  
   
 ![without_imp](https://user-images.githubusercontent.com/113421183/200134891-b89667f7-9f40-49ba-b9ee-d6268c11264a.png)    
+```
+Fig.3 - Error for Without including Imp  
+```
      
 If the implementation is not declared there will be an error.    
 
@@ -175,6 +194,7 @@ Instead of `put` here we use `try_put` to know whether the put was successful an
 
 **Example**   
   
+```
        class component1 extends uvm_component;
         `uvm_component_utils(component1)
   
@@ -236,6 +256,14 @@ Instead of `put` here we use `try_put` to know whether the put was successful an
          run_test("test");
          end
        endmodule     
+```
+```
+Example.2 - Non-Blocking put port code
+```  
+
+**GitHub code link:**
+
+**GitHub log file link:**   
 
 * Declared and created TLM port in Component1.  
 * Declared and created TLM IMP port in Component2.    
@@ -251,7 +279,10 @@ Instead of `put` here we use `try_put` to know whether the put was successful an
 The output for the nonblocking put operation is shown below. 
 
 ![nonblocking_put](https://user-images.githubusercontent.com/113421183/200186931-1ee06281-3737-4ec2-bbfa-18a3c193aa83.png)      
- 
+
+``` 
+Fig.4 - Non-blocking put output
+```
 Here both `try_put` and `can_put` have been used, if `can_put` is not used means a run time error will arise. `can_put` just say whether the receiver is ready to accept the transaction or not.   
 
 
@@ -292,7 +323,7 @@ In this example, we were doing **Port** to **Imp**. The Producer forwards the pa
 
 ![Port_Imp](https://user-images.githubusercontent.com/106074838/200192309-dc15abbe-1607-4d1c-ba26-08aab5e1ac29.png)
 
-            Flowchart.1- Port to Imp  
+            Fig.5- Port to Imp  
 
 
 
@@ -327,7 +358,7 @@ In this example, we were doing **Port** to **Imp**. The Producer forwards the pa
 
 
 **Consumer Code**  
-
+```
         Class consumer extends uvm_component;
          `uvm_component_utils(consumer)
 
@@ -349,7 +380,10 @@ In this example, we were doing **Port** to **Imp**. The Producer forwards the pa
 
         endclass
 
-
+```
+```
+Example.
+```
 
 In the above code example, we were using Producer as a source, and it sent a data value is 12 using this syntax `uvm_blocking_put_port #(int) port_handle_name;`. and Then Consumer receives the data value is 12 using this syntax `uvm_blocking_put_imp#(int, path) port_handle_name;`  
     
@@ -362,7 +396,7 @@ In the above code example, we were using Producer as a source, and it sent a dat
 ![Port_Imp_ss](https://user-images.githubusercontent.com/106074838/200192443-bf81158c-30d3-489f-a5d4-e4afeff06b0d.png)
 
 
-           Fig.1- output for Port to Imp   
+           Fig.6- output for Port to Imp   
 
 
 **GitHub lab code link:** https://github.com/muneeb-mbytes/UVM_Course/blob/b7_Team_SiliconCrew/TLM/Port_Export_Imp/port_imp/port_imp.sv 
@@ -380,7 +414,7 @@ here Subproducer is the Source and the destination is Consumer. The producer and
 
 ![Port_Port_Imp](https://user-images.githubusercontent.com/106074838/200187508-ca5c0df5-6a8d-4aad-94f7-b8fdb455897e.png)
 
-               Flowchart.2- Port to Port to Imp  
+               Fig.7- Port to Port to Imp  
 
 * **Code:**  
 
@@ -485,7 +519,7 @@ here Subproducer is the Source and the destination is Consumer. The producer and
  
 **Test Code**  
 
-                                                                                                                                                                             
+```                                                                                                                                                                             
        class test extends uvm_test;
          `uvm_component_utils(test)
           env e;
@@ -504,7 +538,10 @@ here Subproducer is the Source and the destination is Consumer. The producer and
         uvm_top.print_topology();
        endfunction
       endclass
-                                                                                                                                                         
+```
+```
+Example.
+```                                                                                                                                                         
 
 
 
@@ -516,7 +553,7 @@ In the above code example, we were using Subproducer as a source, and it sent a 
 
 ![Port_port_Imp_ss drawio](https://user-images.githubusercontent.com/106074838/200190390-d3706478-8d9b-459b-b9f0-cc8b2ec18702.png)
 
-        Fig.2- output for Port to Port to Imp  
+        Fig.8- output for Port to Port to Imp  
 
 
 **GitHub lab code link:** https://github.com/muneeb-mbytes/UVM_Course/blob/b7_Team_SiliconCrew/TLM/Port_Export_Imp/port_port_imp/port_port_imp.sv  
@@ -531,7 +568,7 @@ In this example, we were doing the Port to Export to Imp. The producer is the so
 
 ![Port_Export_Imp](https://user-images.githubusercontent.com/106074838/200192811-c0146a65-c04f-4fc3-b0bb-80fe78f42b68.png)  
 
-         Flowchart.3- Port to Export to Imp  
+         Fig.9- Port to Export to Imp  
  
 * **Code**  
 
@@ -621,7 +658,9 @@ endfunction
  endclass 
 
 ```  
-
+```
+Example.
+```
   
 In the above code example, we were using Producer as a Source, and it sent a data value is 9 using the syntax `uvm_blocking_put_port #(int) Port_handle_name`. then the Producer is transfer the data to Sub-Coumsumer through Coumsumer. and Consumer is sending and receives the data using syntax  `uvm_blocking_put_export#(int) port_handle_name`, then Sub-Consumer receives the data following Syntax `uvm_blocking_put_imp#(int, path) port_handle_name`. finally, Sub-consumer is receiving the data value is 9.      
 
@@ -633,7 +672,7 @@ In the above code example, we were using Producer as a Source, and it sent a dat
 
 
 
-         Fig.3- output for Port to Export to Imp  
+         Fig.10- output for Port to Export to Imp  
 
 
 
@@ -659,7 +698,7 @@ Producer and Sub_producer are using the **port**. then consumer is using **Expor
 ![Port_port_Export_Imp](https://user-images.githubusercontent.com/106074838/200193083-9a31a064-0c0b-46d1-a9b4-2c1113022284.png)  
 
 
-                    Flowchart.4- Port to port to Export to Imp  
+                    Fig.11- Port to port to Export to Imp  
 
 * **Code** 
   
@@ -772,6 +811,9 @@ class component2 extends uvm_component;
 endclass
 
 
+```
+```
+Example.
 ```  
 In the above code example, we were using Producer as a Source, it sent a data value is 9 using the syntax `uvm_blocking_put_port#(int) Port_handle_name`.  
 then the Sub-Producer is following this syntax `uvm_blocking_put_port#(int) Port_handle_name` and in the receiving part consumer is using this syntax `uvm_blocking_put_export#(int) Port_handle_name` and the sub-consumer is using `uvm_blocking_put_imp#(int,path) Port_handle_name`. finally, Sub-consumer is receiving the data value is 9.  
@@ -782,7 +824,7 @@ then the Sub-Producer is following this syntax `uvm_blocking_put_port#(int) Port
 
 ![Port_port_Export_imp_ss](https://user-images.githubusercontent.com/106074838/200193189-9a4a0dfc-925b-46b0-833f-4f1c018736de.png)  
 
-                Fig.4- output for Port to port to Export to Imp  
+                Fig.12- output for Port to port to Export to Imp  
 
 
 
@@ -803,7 +845,7 @@ A component can request to receive the transaction from another component using 
 Here, the consumer component will be implemented with the TLM get to port and the producer component will be implemented with the TLM get export. The implementation gives the sender a chance to define what needs to be sent to the requestor.  
 
 ![get_method drawio](https://user-images.githubusercontent.com/110443268/200162518-b6f085b8-81bc-40ec-8483-b201cf3b4d78.png)
-           fig-1 Block diagram for get method tlm ports 
+           Fig.13 - Block diagram for get method tlm ports 
   
  This is just the opposite of the put port which is studied above.  
 Here also the port can be of two types-  
@@ -905,6 +947,7 @@ Here, the receiving class getport is uvm_blocking_get_port to receive the transa
 Now need to create the connection between the sender and receiver  
 **Code Snap**  
   
+```
     class my_test extends uvm_test;    
     `uvm_component_utils(my_test)   
     sender sndr;   
@@ -927,7 +970,10 @@ Now need to create the connection between the sender and receiver
     endfunction   
 
     endclass   
-
+```
+```
+Example. 
+```
 Here, the my_test class is extended from uvm_test class. In the build_phase, we create sender and receiver class type_id using create method. For the connection between sender and receiver, we are using the connect phase.  
 
 **Output Snap**  
@@ -936,7 +982,7 @@ The below output snap shows the receiver gets data packets for two times from th
 
 <img width="926" alt="block" src="https://user-images.githubusercontent.com/110443268/200161553-30ce3172-4dc5-4919-aa7b-3b73d85258cc.png">
 
-                    fig0no-2: Output for blocking TLM port 
+                    Fig.14 - Output for blocking TLM port 
 
 ***
 ### Non-blocking TLM getport  
@@ -992,7 +1038,8 @@ In the above code, declaring one non-blocking port which is uvm_nonblocking_imp.
 After declaring the sender component, now need to create a receiver component class. The below code is for the receiver component which also extends from uvm_component class.   
       
 **Code Snap**  
-    
+
+```    
     // Creating a receiver class  
     class receiver extends uvm_component;   
     `uvm_component_utils(receiver)   
@@ -1023,6 +1070,10 @@ After declaring the sender component, now need to create a receiver component cl
     endtask   
 
     endclass    
+```
+```
+Example.
+```
 
   The above is for the receiver component. In the run_phase, here we are using for loop for getting the transaction 2 times if the sender sends the transaction.  
 
@@ -1032,7 +1083,7 @@ The below output snap shows that first receiver has to request for transaction d
 
 <img width="903" alt="try" src="https://user-images.githubusercontent.com/110443268/200161570-7d516d2e-6b05-408d-a85a-eb87df8f90fe.png">
                      
-                                Fig -no :   - Output of TLM get port using non_blocking try method  
+                                Fig.15 - Output of TLM get port using non_blocking try method  
 
 **Using can_get method**  
 In this method, to see whether the sender is ready to transfer the data packets or not.  
@@ -1082,6 +1133,7 @@ Now, code for receiving component.
 
 **Code snap**  
 
+```
     // Creating a receiver class   
     class receiver extends uvm_component;   
     `uvm_component_utils(receiver)   
@@ -1115,7 +1167,10 @@ Now, code for receiving component.
     phase.drop_objection(this);   
     endtask      
     endclass   
-
+```
+```
+Example. 
+```
 The above code shows the working of receiving component.  
  
 **Output Snap**  
@@ -1123,7 +1178,7 @@ The above code shows the working of receiving component.
 <img width="920" alt="can1" src="https://user-images.githubusercontent.com/110443268/200185263-d71a21f8-590e-4ea7-a7d4-523aef7fb881.png">
 <img width="916" alt="can2" src="https://user-images.githubusercontent.com/110443268/200185265-afab3f40-5ff6-4454-841e-2842232b31c6.png">
  
-                             fig-no-4 :Output for can_get port method
+                             Fig.16 :Output for can_get port method
 The above snap is for the output of the can_get method.    
 
 
@@ -1139,9 +1194,11 @@ Let us consider ComponentA and ComponentB as two Components. Now the componentA 
 The transactions given by ComponentA are temporarily stored in **TLM-FIFO** and given one by one to ComponentB.
 
 
-**FLOWCHART**:
+![image](https://user-images.githubusercontent.com/113416951/200227981-5b3e6bf3-49e7-458b-8fe6-a67da7910a5e.png)  
 
-![image](https://user-images.githubusercontent.com/113416951/200227981-5b3e6bf3-49e7-458b-8fe6-a67da7910a5e.png)
+```
+Fig.17 - TLM fifo connections between two components  
+```
 
 Both the ports in Component A and Component B are connected to the exports in TLM_FIFO.
 
@@ -1150,6 +1207,7 @@ As explained above Component A, and Component B both acts as initiators. compone
 
 **Code Snippet**:
 
+```
             `include "uvm_macros.svh"
              import uvm_pkg::*;
  
@@ -1263,6 +1321,10 @@ As explained above Component A, and Component B both acts as initiators. compone
                  run_test("my_test");
                  end
                  endmodule
+```
+```
+Example. 
+```  
 
 The connection between two components via a **TLM_FIFO** is done at a higher hierarchical level. Since both the components are directly instantiated within the class, the connection between them can be done during the connect_phase of the test.    
 
@@ -1278,7 +1340,9 @@ UVM TLM_FIFO in this example is defined to have a depth of 2. The **put_export**
 
 ![TLM drawio](https://user-images.githubusercontent.com/113416951/200245746-8a7dfc94-2ecc-4902-9f86-b85e0ffadab9.png)
 
-
+```
+Fig.18 -  Output screenshots for fifo usage in between ports  
+```
 In the output it is observed fifo is becoming full at 4ns.
 
 **GitHub code link:**
@@ -1295,7 +1359,7 @@ This UVM TLM example uses put ports, get ports, and TLM FIFOs to build a testben
 
 ![Capture](https://user-images.githubusercontent.com/110412468/200254482-f5f8e54b-3fa2-48cc-9984-758921653da9.PNG)  
 
-                        Fig 1: Image of testbench.
+                        Fig.19 - Image of components with tlm ports & tlm fifo .
 
 ### Packet
 A class called "packet" will be transferred to all the components of the testbench. It has two variables 'a' and 'b' that will be randomized before sending.  
@@ -1558,14 +1622,16 @@ initial begin
 end
 endmodule
 ```  
-
+```
+Example. 
+```
 **output:**  
 
 ![1](https://user-images.githubusercontent.com/110412468/200254598-34efb3cf-bc77-4bb2-9dea-eb5015390081.PNG)
 
  
 
-                                Fig 2: Output image  
+                                Fig.20 - Output image  
 
 As per the code, the 3 packets are generated and sent from the subcomp1 to componentA: TLM FIFO for every 50ns. S0 at each 50,100 and 150ns the packets are forwarded from subcomp1 to componentA: TLM FIFO. Subcomponent2 receives these packets one by one at every 100ns. So the three packets are received to the subcomponent2 at 100,200 and 300ns. Then the subcomponent2 forwarded these packets to componentB: TLM FIFO. Subcomponent3 receives the packets at every 200ns. So the three packets are received to the subcomponent3 at 200,400 and 600ns. The TLM FIFOs(depth 2) of componentA and componentB are checked for full or not for every 40ns and 50ns respectively. So here the componentA: TLM FIFO is full at 160ns. The component: TLM FIFO is full at 300 and 350ns.   
 
@@ -1579,7 +1645,11 @@ As per the code, the 3 packets are generated and sent from the subcomp1 to compo
 
 Earlier we have seen TLM `put()` and `get()` methods which was having one-on-one connections that is either port-to-export or port-to-imp connections. whereas this analysis port are used for one-to many connections that is broadcast of transactions to any number of components or receivers(even if there is no receiver analysis port broadcasts the data). hence we can conclude it as analysis port may be connected to zero, one or many Analysis Exports.    
 
-![Analysis port](https://user-images.githubusercontent.com/113417083/200270243-95c6fea9-fd0b-4750-baab-e1a64a0c3f4f.png)
+![Analysis port](https://user-images.githubusercontent.com/113417083/200270243-95c6fea9-fd0b-4750-baab-e1a64a0c3f4f.png)  
+
+```
+Fig.21 - Image of Components with Analysis ports  
+```
 
 `uvm_analysis_port` : **Broadcast port**
 
@@ -1607,6 +1677,9 @@ Generally monitor will be using analysis_port to broadcast the data to multiple 
 **Example:**
 
 ![analysis-port](https://user-images.githubusercontent.com/113417083/200236277-8a0a0352-f8c5-4201-b92a-26bb2ac1775a.gif)    
+```
+Gif.2 - Broadcasting of data through Analysis port
+```
 
 In this example, let us consider a componentB from which we broadcast or send the data to three different subscribers (sub1,sub2,sub3). Since we need to perform broadcasting of the data ,we use a special type of connection called uvm_analysis_port. 
 
@@ -1714,6 +1787,7 @@ We have defined a class componentB extending from uvm_component. This class is r
 
 We extended 3 different class sub1,sub2 and sub3 from uvm_component. Since this class need to receive the datas which are broadcasted from componentB we are defining a uvm_analysis_imp with a name as 'aimp' and during its build phase we are declaring this port as `READ` type(consuming type). We have defined a virtual function with name as write and we are passing the transaction as an argument to it. This is similar for all 3 consumer classes.
 
+```
           class my_env extends uvm_env;
               componentB  comB;
               sub1 s1;
@@ -1760,6 +1834,14 @@ We extended 3 different class sub1,sub2 and sub3 from uvm_component. Since this 
                             uvm_top.print_topology();
                   endfunction
            endclass
+```
+```
+Example. 
+```
+
+**GitHub code link:**
+
+**GitHub log file link:**  
 
 We extended my_env class from uvm_env and instantiated the producer and the consumer classes with a name and also at this level it is very easier to have connection between the components.So, we created object for the instantiated classes during the build_phase and during the connect phase we connected the producer_port to the consumer_port.
 
@@ -1772,7 +1854,9 @@ Finally we extended the test class from uvm_test and we instatiated and created 
 
 ![iter1](https://user-images.githubusercontent.com/110412468/200274991-57b7a191-b380-4dd4-897c-c8450c517f11.PNG)
 
-
+```
+Fig.22 - Output screenshots for usage of Analysis port  
+```
 
 
 From the above output snaps, we can see that componentB is sending the data to consumers and all 3 consumers are driving or receiving the same output from componentB.  
@@ -1783,7 +1867,8 @@ From the above output snaps, we can see that componentB is sending the data to c
 
 ***  
 
-## TLM Sockets
+## TLM Sockets  
+
  The socket enables asynchronous bi-directional data transfer between the initiator and the target component. A socket is like a port or export, in fact, it is derived from the same base class as ports and export. Components that initiate transactions are called initiators, and components that receive transactions sent by an initiator are called targets.  Initiators have initiator sockets and targets have target sockets. However, unlike a port or export, a socket provides both a forward and backward path.  Thus you can enable asynchronous bi-directional communication by connecting sockets together.  To enable this, a socket contains both a port and an export.      
  You cannot connect initiator sockets to other initiator sockets and you cannot connect target sockets to target sockets.  
   
@@ -1794,10 +1879,14 @@ From the above output snaps, we can see that componentB is sending the data to c
  
 `uvm_tlm_b_target_socket#(sequence_class_name) socket_handle_name`
 
-![dddd-Page-2 drawio](https://user-images.githubusercontent.com/110447788/200242991-ef2305cf-aa24-4317-9b62-6821395a2d4e.png)
+![dddd-Page-2 drawio](https://user-images.githubusercontent.com/110447788/200242991-ef2305cf-aa24-4317-9b62-6821395a2d4e.png)  
+```
+Fig.23 - Components with sockets 
+```
 
 **Code Snippet:**      
 
+```
                   class initiator extends uvm_component;
 
                  `uvm_component_utils(initiator)
@@ -1848,6 +1937,10 @@ From the above output snaps, we can see that componentB is sending the data to c
                `uvm_info(get_type_name(), $sformatf("Received payload =\n%s", req.sprint()), UVM_NONE);
                 endtask
                 endclass
+```
+```
+Example.  
+```
 
 In this example, we are using tlm sockets which enable the bidirectional data transfer between the initiator and target component. Here, we are creating a seq_item class by extending the uvm_sequence_item class which is already present in the object class. Using `uvm_object_utils we are registering our "seq_item" class. Then, create the constructor [function new()]for the class "seq_item".       
 Here, we are declaring an initiator class by extending uvm_component. Using uvm_component_utils we are registering the initiator class. In the initiator class, we are declaring a blocking initiator socket by **uvm_tlm_b_initiator_socket**  and then create the constructor [function new()] for the class initiator.  Create them in the build phase and connect them in the connect phase by calling connect().  In the build_phase we are creating an instance of the socket. In the run_phase let us generate 2 packets and sent them via socket and here we are using socket to send the data.  
@@ -1855,7 +1948,11 @@ Here, we are declaring a target class by extending uvm_component. Using uvm_comp
 
 **Output Snap:**
 
-![dddd drawio](https://user-images.githubusercontent.com/110447788/200241569-ff9ca1e0-4d89-4b12-96eb-22a6efcc436d.png)
+![dddd drawio](https://user-images.githubusercontent.com/110447788/200241569-ff9ca1e0-4d89-4b12-96eb-22a6efcc436d.png)  
+
+```
+Fig.24 - Output for usage of TLM Sockets  
+```
 
  In the above output, we are transferring the data between the initiator and target with the help of tlm sockets. Here there are three variables a, b, and c in which a and b are random variables. Here, we are transferring the data with the help of the initiator and target of tlm sockets.
 
@@ -1870,7 +1967,11 @@ Here, we are declaring a target class by extending uvm_component. Using uvm_comp
 
 In `TLM Put`, we have seen the scenario, where data sent to the consumer is executed using the `put()` method. Let us consider the case where there are two producers A and B connected to consumer export. Then, any data object sent by either producer A or producer B will be received by the consumer and operated upon by the same `put()` method. If there's a need to be able to process them separately, you would need to have two separate `put()` methods.  
 
-![TLM1 drawio](https://user-images.githubusercontent.com/113421192/200131612-6642316e-ce45-4414-93c4-58230b88e230.png)  
+![TLM1 drawio](https://user-images.githubusercontent.com/113421192/200131612-6642316e-ce45-4414-93c4-58230b88e230.png)   
+```
+Fig.25 - Multiple incoming data producers for single receiver  with single export  
+```
+
 
 UVM provides us with the `uvm_*_put_imp_decl ()` macro to deal with cases when the producer needs to provide two put implementation ports.   
 
@@ -1902,7 +2003,11 @@ UVM provides us with the `uvm_*_put_imp_decl ()` macro to deal with cases when t
   
 When the macros are called, UVM will create two new classes by the name **uvm_put_imp_1** and **uvm_put_imp_2**. That is the reason why we have to append the argument to `uvm_put_imp` when trying to create an object. Even the `put()` method defined in those classes has the argument appended to it. we can give any names as the argument instead of **_1** and **_2**, but need to use the same afterward also.
  
-![TLM1 drawio (2)](https://user-images.githubusercontent.com/113421192/200131828-ff8a5081-dbdb-429c-8683-f107fb8ae937.png)  
+![TLM1 drawio (2)](https://user-images.githubusercontent.com/113421192/200131828-ff8a5081-dbdb-429c-8683-f107fb8ae937.png)   
+
+```
+Fig.26 - Multiple incoming data producers for single receiver with multiple exports  
+```
 
 * **Example:**   
 
@@ -2003,6 +2108,7 @@ Now let's us create consumer
 
 The environment will have all three component instantiations, and connect producer A with consumer **put_imp1** port, while producer B will be connected to consumer **put_imp2**.  
 
+```
       //Environment
   
      class environment extends uvm_env;
@@ -2029,13 +2135,20 @@ The environment will have all three component instantiations, and connect produc
       pB.send.connect(c.put_imp2);
     endfunction
     endclass
-
+```
+```
+Example. 
+```
   
 * **Output:**  
 
 ![output1 drawio (2)](https://user-images.githubusercontent.com/113421192/200136230-cca282ea-d8a8-4448-b3f3-d6da7c0e01f8.png)  
 
-![output1 drawio (1)](https://user-images.githubusercontent.com/113421192/200136162-ea516921-cf0f-4fd4-afb8-32208d2ecc65.png)
+![output1 drawio (1)](https://user-images.githubusercontent.com/113421192/200136162-ea516921-cf0f-4fd4-afb8-32208d2ecc65.png)  
+
+```
+Fig.27 - Output Screenshots for usage of TLM decl macros  
+```
 
 As we can see in the output that the producer B sent a packet to the consumer i.e., a='he, b='hd, and c='h0, and now the consumer received a packet from put_2 i.e., a='he, b='hd, and c='h0. Producer A sent a packet to the consumer i.e., a='h9, b='h0, and c='h0, and now the consumer received a packet from put_1 i.e., a='h9, b='h0, and c='h0.  
 Here it will not override the values, it will store both producer A and B values in one consumer.  
