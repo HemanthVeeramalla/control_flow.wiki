@@ -261,7 +261,539 @@ Here both `try_put` and `can_put` have been used, if `can_put` is not used means
 
 ***
 
-Mahadevaswamy  
+## UVM TLM Port to Export to Imp  
+
+
+TLM ports and Export are mainly used to send the transaction objects cross different levels of the test bench hierarchy.  
+
+**Port:** shall be used to initiate and forward packets to the Top layer of the Hierarchy.  
+
+**Export:** Shall be used to accept and forward packets from the Top layer to the destination.  
+
+**Implementation Ports:** shall be used to define the put method at the target.  
+
+
+**Check sheet for TLM port to Export to Imp**
+
+|Sl.No.| Name|  
+|:------|:-------|
+|1.|[Port to Imp]()|
+|2.|[Port to Port to Imp]()|
+|3.|[Port to Export to Imp]()| 
+|4.|[Port to port to Export to Imp]()|
+
+
+## 1.Port to Imp  
+
+In this example, we were doing **Port** to **Imp**. The Producer forwards the packet to the Consumer. and the Producer is using the **port** to send packets to Consumer. and Consumer receiving data using **Implementation**.  
+
+
+
+
+![Port_Imp](https://user-images.githubusercontent.com/106074838/200192309-dc15abbe-1607-4d1c-ba26-08aab5e1ac29.png)
+
+            Flowchart.1- Port to Imp  
+
+
+
+* **Code**  
+
+**Producer Code**  
+
+         class producer extends uvm_component;
+         `uvm_component_utils(producer)
+
+         int data = 12;
+
+        uvm_blocking_put_port #(int) send;
+
+         function new(input string path = "producer", uvm_component parent = null);
+         super.new(path, parent);
+          endfunction
+
+        virtual function void build_phase(uvm_phase phase);
+         super.build_phase(phase);
+         send  = new("send", this);
+         endfunction
+
+
+        task main_phase(uvm_phase phase);
+         phase.raise_objection(this);
+        `uvm_info("PROD", $sformatf("Data Sent : %0d", data), UVM_NONE); 
+         send.put(data);
+         phase.drop_objection(this);
+        endtask
+          endclass  
+
+
+**Consumer Code**  
+
+        Class consumer extends uvm_component;
+         `uvm_component_utils(consumer)
+
+           uvm_blocking_put_imp#(int, consumer) imp;
+
+           function new(input string path = "consumer", uvm_component parent = null);
+            super.new(path, parent);
+            endfunction
+
+           virtual function void build_phase(uvm_phase phase);
+           super.build_phase(phase);
+          imp  = new("imp", this);
+           endfunction
+
+
+        function void put(int datar);
+         `uvm_info("Cons", $sformatf("Data Rcvd : %0d", datar), UVM_NONE);
+      endfunction
+
+        endclass
+
+
+
+In the above code example, we were using Producer as a source, and it sent a data value is 12 using this syntax `uvm_blocking_put_port #(int) port_handle_name;`. and Then Consumer receives the data value is 12 using this syntax `uvm_blocking_put_imp#(int, path) port_handle_name;`  
+    
+
+
+
+* **Output:**  
+
+
+![Port_Imp_ss](https://user-images.githubusercontent.com/106074838/200192443-bf81158c-30d3-489f-a5d4-e4afeff06b0d.png)
+
+
+           Fig.1- output for Port to Imp   
+
+
+**GitHub lab code link:** https://github.com/muneeb-mbytes/UVM_Course/blob/b7_Team_SiliconCrew/TLM/Port_Export_Imp/port_imp/port_imp.sv 
+
+
+**GitHub log code link:** https://github.com/muneeb-mbytes/UVM_Course/blob/b7_Team_SiliconCrew/TLM/Port_Export_Imp/port_imp/port_imp.sv 
+
+
+
+## 2.Port to Port to Imp  
+
+In this example, we were doing Port to port to Imp. The producer forwards the packet from Subproducer to the Consumer.   
+here Subproducer is the Source and the destination is Consumer. The producer and Subproducer both are using the port to send the information to the Consumer and the Consumer receives data using Implementation.  
+   
+
+![Port_Port_Imp](https://user-images.githubusercontent.com/106074838/200187508-ca5c0df5-6a8d-4aad-94f7-b8fdb455897e.png)
+
+               Flowchart.2- Port to Port to Imp  
+
+* **Code:**  
+
+**Subproducer Code**   
+
+      include "uvm_macros.svh"
+      import uvm_pkg::*;
+
+      class subproducer extends uvm_component;
+      `uvm_component_utils(subproducer)
+
+       int data = 05;
+
+        uvm_blocking_put_port #(int) support;
+
+         function new(input string path = "subproducer", uvm_component parent = null);
+          super.new(path, parent);
+         endfunction
+
+         virtual function void build_phase(uvm_phase phase);
+         super.build_phase(phase);
+         subport  = new("subport", this);
+         endfunction
+
+          task main_phase(uvm_phase phase);
+          phase.raise_objection(this);
+          `uvm_info("SUBPROD", $sformatf("Data Sent : %0d", data), UVM_NONE); 
+           subport.put(data);
+           phase.drop_objection(this);
+          endtask
+          endclass 
+
+ **Producer Code**   
+
+ 
+          class producer extends uvm_component;
+           `uvm_component_utils(producer)
+           subproducer s;
+
+          uvm_blocking_put_port #(int) port;
+          function new(input string path = "producer", uvm_component parent = null);
+             super.new(path, parent);
+         endfunction
+
+         virtual function void build_phase(uvm_phase phase);
+            super.build_phase(phase);
+            port  = new("port", this);
+            s = subproducer::type_id::create("s", this);
+          endfunction
+                                   
+         virtual function void connect_phase(uvm_phase phase);
+           super.connect_phase(phase);
+        s.subport.connect(port);
+       endfunction
+      endclass
+
+**consumer Code**  
+
+
+       class consumer extends uvm_component;
+        `uvm_component_utils(consumer)
+         uvm_blocking_put_imp#(int, consumer) imp;
+                
+         function new(input string path = "consumer", uvm_component parent = null);
+           super.new(path, parent);                          
+         endfunction 
+  
+        virtual function void build_phase(uvm_phase phase);  
+        super.build_phase(phase);
+        imp   = new("imp", this); 
+       endfunction
+
+      function void put(int datar);
+       `uvm_info("Cons", $sformatf("Data Rcvd : %0d", datar), UVM_NONE);
+       endfunction
+        endclass
+
+**Environment Code**   
+
+
+        class env extends uvm_env;
+         `uvm_component_utils(env)
+         producer p;   
+         consumer c;
+                                        
+        function new(input string path = "env", uvm_component parent = null);
+          super.new(path, parent);
+         endfunction
+                                        
+         virtual function void build_phase(uvm_phase phase);
+           super.build_phase(phase);
+            p = producer::type_id::create("p",this);
+            c = consumer::type_id::create("c", this);
+           endfunction
+                                        
+           virtual function void connect_phase(uvm_phase phase);
+           super.connect_phase(phase);  
+            p.port.connect(c.imp);
+           endfunction
+
+          endclass
+ 
+**Test Code**  
+
+                                                                                                                                                                             
+       class test extends uvm_test;
+         `uvm_component_utils(test)
+          env e;
+                                        
+        function new(input string path = "test", uvm_component parent = null);
+         super.new(path, parent);
+         endfunction
+  
+       virtual function void build_phase(uvm_phase phase);
+        super.build_phase(phase);      
+       e = env::type_id::create("e",this);
+       endfunction
+                                        
+       virtual function void end_of_elaboration_phase(uvm_phase phase);
+        super.end_of_elaboration_phase(phase);
+        uvm_top.print_topology();
+       endfunction
+      endclass
+                                                                                                                                                         
+
+
+
+In the above code example, we were using Subproducer as a source, and it sent a data value is 5 using this syntax `uvm_blocking_put_port #(int) Port_handle_name`. Then Producer is transfer the data to Consumer. and finally, Consumer receives the data following Syntax `uvm_blocking_put_imp#(int, path) Port_handle_name`. then Consumer is receiving the data value is 5.    
+    
+
+
+* **Output:**  
+
+![Port_port_Imp_ss drawio](https://user-images.githubusercontent.com/106074838/200190390-d3706478-8d9b-459b-b9f0-cc8b2ec18702.png)
+
+        Fig.2- output for Port to Port to Imp  
+
+
+**GitHub lab code link:** https://github.com/muneeb-mbytes/UVM_Course/blob/b7_Team_SiliconCrew/TLM/Port_Export_Imp/port_port_imp/port_port_imp.sv  
+
+**GitHub log code link:** https://github.com/muneeb-mbytes/UVM_Course/blob/b7_Team_SiliconCrew/TLM/Port_Export_Imp/port_port_imp/port_port_imp.log  
+
+
+## 3.Port to Export to Imp  
+
+In this example, we were doing the Port to Export to Imp. The producer is the source and the sub-consumer is the destination. the producer sends a packet of the data using **port** and Since Consumer contains sub-consumer. then Consumer uses **Export**, and Sub-Consumer is using **Imp**, Now Sub-consumer acts like a receiver to receive the Packet of data.            
+
+
+![Port_Export_Imp](https://user-images.githubusercontent.com/106074838/200192811-c0146a65-c04f-4fc3-b0bb-80fe78f42b68.png)  
+
+         Flowchart.3- Port to Export to Imp  
+ 
+* **Code**  
+
+**Producer Code** 
+  
+``` 
+Class producer extends uvm_component;
+  `uvm_component_utils(producer)
+
+  int data = 9;
+  uvm_blocking_put_port #(int) port;
+
+  function new(input string path = "producer", uvm_component parent = null);
+    super.new(path, parent);
+  endfunction
+
+  virtual function void build_phase(uvm_phase phase);
+  super.build_phase(phase);
+  port  = new("port", this);
+endfunction
+
+
+task main_phase(uvm_phase phase);
+  phase.raise_objection(this);
+  `uvm_info("PROD", $sformatf("Data Sent : %0d", data), UVM_NONE); 
+  port.put(data);
+  phase.drop_objection(this);
+endtask
+endclass  
+```  
+
+
+**Consumer Code**   
+
+```
+class consumer extends uvm_component;
+   `uvm_component_utils(consumer)
+
+
+   uvm_blocking_put_export#(int) expo;
+   subconsumer s;
+
+   function new(input string path = "consumer", uvm_component parent = null);
+     super.new(path, parent);
+   endfunction
+
+
+   virtual function void build_phase(uvm_phase phase);
+   super.build_phase(phase);
+   expo  = new("expo", this);
+   s = subconsumer::type_id::create("s", this);
+ endfunction
+
+
+ virtual function void connect_phase(uvm_phase phase);
+ super.connect_phase(phase);
+ expo.connect(s.imp);
+endfunction
+endclass  
+  
+  
+
+```
+
+**Sub-Consumer Code**  
+  
+```  
+class subconsumer extends uvm_component;
+  `uvm_component_utils(subconsumer)
+
+
+  uvm_blocking_put_imp#(int, subconsumer) imp;
+
+  function new(input string path = "subconsumer", uvm_component parent = null);
+    super.new(path, parent); 
+  endfunction
+
+  virtual function void build_phase(uvm_phase phase);
+  super.build_phase(phase);
+  imp   = new("imp", this);
+endfunction
+
+function void put(int datar);
+  `uvm_info("SUBCONS", $sformatf("Data Rcvd : %0d", datar), UVM_NONE);
+endfunction
+
+ endclass 
+
+```  
+
+  
+In the above code example, we were using Producer as a Source, and it sent a data value is 9 using the syntax `uvm_blocking_put_port #(int) Port_handle_name`. then the Producer is transfer the data to Sub-Coumsumer through Coumsumer. and Consumer is sending and receives the data using syntax  `uvm_blocking_put_export#(int) port_handle_name`, then Sub-Consumer receives the data following Syntax `uvm_blocking_put_imp#(int, path) port_handle_name`. finally, Sub-consumer is receiving the data value is 9.      
+
+
+* **Output**  
+
+![Port_Export_Imp_ss](https://user-images.githubusercontent.com/106074838/200192904-300b6ef1-d7ba-4826-b25d-2d1332f8519f.png)  
+
+
+
+
+         Fig.3- output for Port to Export to Imp  
+
+
+
+**GitHub lab code link:** 
+
+**GitHub log code link:**   
+
+
+
+
+   
+## 4.Port to port to Export to Imp 
+
+
+Sub_prod is a Subcomponent within the Producer that is trying to send transactions to another Subcomponent called sub-comps in Consumer. to maintain flexibility and portability of code, it is recommended to allow the sub-producer to send data to the consumer which should then forward them to the top layer of the hierarchy. consumer shall accept the transaction and forward it to Sub-consumer.   
+
+Producer and Sub_producer are using the **port**. then consumer is using **Export** and finally sub_consumer is using **Imp**  
+
+  
+   
+
+
+![Port_port_Export_Imp](https://user-images.githubusercontent.com/106074838/200193083-9a31a064-0c0b-46d1-a9b4-2c1113022284.png)  
+
+
+                    Flowchart.4- Port to port to Export to Imp  
+
+* **Code** 
+  
+  
+
+**Sub Component**     
+  
+```
+class sub_component1 extends uvm_component;
+  int a=5;
+     `uvm_component_utils(sub_component1)
+     uvm_blocking_put_port#(int) sub_port;
+
+     function new(string name="sub_component1",uvm_component parent=null);
+       super.new(name,parent);
+     endfunction
+    
+     virtual function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+        sub_port= new("sub_port",this);
+     endfunction 
+
+     task run_phase(uvm_phase phase);
+        phase.raise_objection(this);
+        `uvm_info("s_c1",$sformatf("a: %0d",a),UVM_MEDIUM); 
+        sub_port.put(a);
+        phase.drop_objection(this);
+     endtask
+
+endclass
+
+``` 
+
+**Producer Code**  
+
+```
+class component1 extends uvm_component;
+     
+  `uvm_component_utils(component1)
+     uvm_blocking_put_port#(int) port;
+     sub_component1 s_c1;
+
+     function new(string name="component1",uvm_component parent=null);
+       super.new(name,parent);
+     endfunction
+    
+     virtual function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+        s_c1=sub_component1::type_id::create("s_c1",this);
+        port= new("port",this);
+     endfunction 
+
+     virtual function void connect_phase(uvm_phase phase);
+        super.connect_phase(phase);
+        s_c1.sub_port.connect(this.port);
+     endfunction
+
+endclass
+```   
+
+**Consumer code**
+  
+ 
+  
+``` 
+ class sub_component2 extends uvm_component;
+  `uvm_component_utils(sub_component2)
+  uvm_blocking_put_imp#(int,sub_component2) imp;
+
+
+  function new(string name="sub_component2",uvm_component parent=null);
+    super.new(name,parent);
+  endfunction
+   
+  
+  virtual function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    imp=new("imp",this);
+  endfunction 
+  
+  virtual task put(int b);
+    #15 `uvm_info("s_c2",$sformatf("b: %0d",b),UVM_MEDIUM); 
+  endtask
+endclass
+
+```
+
+**Sub-Consumer**  
+
+``` 
+class component2 extends uvm_component;
+    `uvm_component_utils(component2)
+    uvm_blocking_put_export#(int) ex_port;
+    sub_component2 s_c2;
+    function new(string name="component2",uvm_component parent=null);
+      super.new(name,parent);
+    endfunction
+     
+  virtual function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    ex_port=new("ex_port",this);
+    s_c2=sub_component2::type_id::create("s_c2",this);
+  endfunction 
+  
+  virtual function void connect_phase(uvm_phase phase);
+  super.connect_phase(phase);
+  ex_port.connect(s_c2.imp);
+  endfunction
+
+endclass
+
+
+```  
+In the above code example, we were using Producer as a Source, it sent a data value is 9 using the syntax `uvm_blocking_put_port#(int) Port_handle_name`.  
+then the Sub-Producer is following this syntax `uvm_blocking_put_port#(int) Port_handle_name` and in the receiving part consumer is using this syntax `uvm_blocking_put_export#(int) Port_handle_name` and the sub-consumer is using `uvm_blocking_put_imp#(int,path) Port_handle_name`. finally, Sub-consumer is receiving the data value is 9.  
+
+     
+* **Output**  
+
+
+![Port_port_Export_imp_ss](https://user-images.githubusercontent.com/106074838/200193189-9a4a0dfc-925b-46b0-833f-4f1c018736de.png)  
+
+                Fig.4- output for Port to port to Export to Imp  
+
+
+
+**GitHub lab code link:**
+
+
+**GitHub log code link:**
+
+
+
+  
 
 ***
 
@@ -1043,11 +1575,215 @@ As per the code, the 3 packets are generated and sent from the subcomp1 to compo
 
 ***  
 
-Naveen  
+## TLM Analysis port  
+
+Earlier we have seen TLM `put()` and `get()` methods which was having one-on-one connections that is either port-to-export or port-to-imp connections. whereas this analysis port are used for one-to many connections that is broadcast of transactions to any number of components or receivers(even if there is no receiver analysis port broadcasts the data). hence we can conclude it as analysis port may be connected to zero, one or many Analysis Exports.    
+
+![Analysis port](https://user-images.githubusercontent.com/113417083/200270243-95c6fea9-fd0b-4750-baab-e1a64a0c3f4f.png)
+
+`uvm_analysis_port` : **Broadcast port**
+
+The uvm_analysis_port is a specialized TLM port which has non-blocking function, write(). The uvm_analysis_port calls an analysis_port.write(transaction) method to broadcast a transaction. A uvm_analysis_port can be connected to other uvm_analysis_ports, uvm_analysis_exports and uvm_analysis_imps.
+
+`uvm_analysis_export` : **Transfer port**
+
+The uvm_analysis_export is similar to a transfer‐point connection and it lies between the broadcasting uvm_analysis_port source and each uvm_analysis_imp termination point. uvm_analysis_export(s) can be viewed as a transfer port.
+
+`uvm_analysis_imp` : **Termination port**
+
+Each uvm_analysis_imp defines a `write() `method that is executed when the analysis port calls the write() method. In the parent environment, the analysis port gets connected to the analysis export of the desired components, such as coverage collectors and scoreboards in a typical UVM testbench.       
+
+The uvm_analysis_port is a specialized TLM class which consists of a function `write()` and this can be used to transfer the data from where we need. This port also contains list of analysis exports and analysis implementations that are connected to it. Later by using the analysis_port.write() in one component we can broadcast the data to each connected exports. Components which have a `read()` function will receive the datas which are broadcasted.
+Generally monitor will be using analysis_port to broadcast the data to multiple components like scoreboard, coverage collector, subscribers.    
+ 
+* **Syntax:**  
+
+          class my_class_name extends uvm_component;   
+                   .....   
+                 uvm_analysis_port #(my_data) port_name;   
+                   .....   
+           endclass    
+
+**Example:**
+
+![analysis-port](https://user-images.githubusercontent.com/113417083/200236277-8a0a0352-f8c5-4201-b92a-26bb2ac1775a.gif)    
+
+In this example, let us consider a componentB from which we broadcast or send the data to three different subscribers (sub1,sub2,sub3). Since we need to perform broadcasting of the data ,we use a special type of connection called uvm_analysis_port. 
+
+**Producer Class** 
+
+          class transaction extends uvm_sequence_item;
+              rand bit[2:0]a;
+              rand bit[2:0]b;
+
+            `uvm_object_utils_begin(transaction)
+            `uvm_field_int(a,UVM_DEFAULT+UVM_DEC)
+            `uvm_field_int(b,UVM_DEFAULT+UVM_DEC)
+            `uvm_object_utils_end
+
+
+            function new (string name = "transaction");
+                super.new(name);
+            endfunction
+
+        endclass
+
+        class componentB extends uvm_component;
+
+             `uvm_component_utils(componentB)
+
+              transaction trans;
+             uvm_analysis_port #(transaction) ap;
+
+             function new (string name = "componentB" , uvm_component parent);
+                  super.new (name,parent);
+                  ap = new("WRITE",this);
+             endfunction
+
+            virtual function void build_phase(uvm_phase phase);
+                 super.build_phase(phase);
+                 trans = transaction::type_id::create("trans",this);
+           endfunction
+
+           virtual task run_phase(uvm_phase phase);
+                repeat(3) begin
+                `uvm_info(get_type_name(),"sending Data to subscribers.......",UVM_NONE)
+                void'(trans.randomize());
+                ap.write(trans);
+                trans.print();
+                 end
+          endtask
+
+      endclass
+
+In the above code snippet, we are extending transaction class from uvm_sequence_item which is a base class. we defined two class properties 'a' and 'b' of rand bit type. since uvm_sequence_item is a object, we registered this class using pre-defined factory macro uvm_component_utils and the fields are also registered within this factory registration. 
+
+We have defined a class componentB extending from uvm_component. This class is registered using factory macro. Now, in this example we are defining a special type of port called uvm_analysis_port. After declaring some random_name('ap') to analysis_port, we have to specify that port operations as write(to specify this as a producer). using ap.write(trans) we broadcasted the data from the componentB.   
+
+**Consumer Classes**  
+
+          class sub1 extends uvm_component;
+             transaction trans;
+
+             `uvm_component_utils(sub1)
+              uvm_analysis_imp #(transaction , sub1) aimp;
+
+              function new (string name = "sub1" , uvm_component parent);
+                    super.new (name,parent);
+                     aimp = new("READ",this);
+              endfunction
+      
+              virtual function void write (input transaction t);
+                   t.print();
+                   `uvm_info(get_type_name(),"Data Received to sub1!!",UVM_NONE)
+              endfunction
+           endclass
+
+             class sub2 extends uvm_component;
+                  transaction trans;
+                 `uvm_component_utils(sub2)
+                  uvm_analysis_imp #(transaction , sub2) aimp;
+
+                  function new (string name = "sub2" , uvm_component parent);
+                          super.new (name,parent);
+                          aimp = new("READ",this);
+                  endfunction
+
+                  virtual function void write (input transaction t);
+                          t.print();
+                         `uvm_info(get_type_name(),"Data Received to sub2!!",UVM_NONE)
+                 endfunction
+             endclass
+
+
+            class sub3 extends uvm_component;
+                   transaction trans;
+                   `uvm_component_utils(sub3)
+                   uvm_analysis_imp #(transaction , sub3) aimp;
+
+                  function new (string name = "sub2" , uvm_component parent);
+                      super.new (name,parent);
+                      aimp = new("READ",this);
+                  endfunction
+
+                  virtual function void write (input transaction t);
+                        t.print();
+                       `uvm_info(get_type_name(),"Data Received to sub3!!",UVM_NONE)
+                   endfunction
+                endclass
+
+We extended 3 different class sub1,sub2 and sub3 from uvm_component. Since this class need to receive the datas which are broadcasted from componentB we are defining a uvm_analysis_imp with a name as 'aimp' and during its build phase we are declaring this port as `READ` type(consuming type). We have defined a virtual function with name as write and we are passing the transaction as an argument to it. This is similar for all 3 consumer classes.
+
+          class my_env extends uvm_env;
+              componentB  comB;
+              sub1 s1;
+              sub2 s2;
+               sub3 s3;
+              `uvm_component_utils(my_env)
+
+              function new (string name = "my_env" , uvm_component parent);
+                super.new (name,parent);
+              endfunction
+
+             virtual function void build_phase (uvm_phase phase);
+                super.build_phase(phase);
+                comB = componentB::type_id::create("comB",this);
+                s1 = sub1::type_id::create("s1",this);
+                s2 = sub2::type_id::create("s2",this);
+                s3 = sub3::type_id::create("s3",this);
+             endfunction
+
+              virtual function void connect_phase (uvm_phase phase);
+                super.connect_phase(phase);
+                comB.ap.connect(s1.aimp);
+                comB.ap.connect(s2.aimp);
+               comB.ap.connect(s3.aimp);
+            endfunction
+         endclass
+
+            class test extends uvm_test;
+                my_env env;
+                `uvm_component_utils(test)
+
+                 function new (string name = "test" , uvm_component parent);
+                       super.new (name,parent);
+                 endfunction
+
+                 virtual function void build_phase(uvm_phase phase);
+                        super.build_phase(phase);
+                        env = my_env::type_id::create("env",this);
+                 endfunction
+
+                 virtual function void end_of_elaboration_phase(uvm_phase phase);
+                             super.end_of_elaboration_phase(phase);
+                            `uvm_info(get_type_name(),"end_of_elaboration_phase",UVM_NONE)
+                            uvm_top.print_topology();
+                  endfunction
+           endclass
+
+We extended my_env class from uvm_env and instantiated the producer and the consumer classes with a name and also at this level it is very easier to have connection between the components.So, we created object for the instantiated classes during the build_phase and during the connect phase we connected the producer_port to the consumer_port.
+
+Finally we extended the test class from uvm_test and we instatiated and created a object using create method for derived env class. Also during `end_of_elaboration_phase` we are printing the whole topology which includes the name of derived class and the base class. 
+
+* **Output:**
+
+
+![topo](https://user-images.githubusercontent.com/110412468/200274962-a9628901-4afa-472a-945f-27a3ac393fdd.PNG)
+
+![iter1](https://user-images.githubusercontent.com/110412468/200274991-57b7a191-b380-4dd4-897c-c8450c517f11.PNG)
+
+
+
+
+From the above output snaps, we can see that componentB is sending the data to consumers and all 3 consumers are driving or receiving the same output from componentB.  
+
+
+
+
 
 ***  
 
-# TLM Sockets
+## TLM Sockets
  The socket enables asynchronous bi-directional data transfer between the initiator and the target component. A socket is like a port or export, in fact, it is derived from the same base class as ports and export. Components that initiate transactions are called initiators, and components that receive transactions sent by an initiator are called targets.  Initiators have initiator sockets and targets have target sockets. However, unlike a port or export, a socket provides both a forward and backward path.  Thus you can enable asynchronous bi-directional communication by connecting sockets together.  To enable this, a socket contains both a port and an export.      
  You cannot connect initiator sockets to other initiator sockets and you cannot connect target sockets to target sockets.  
   
